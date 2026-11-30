@@ -8,6 +8,7 @@
 - Drafted product requirements, architecture, and a rolling roadmap.
 - Reviewed official extension surfaces for VS Code, Antigravity, JetBrains, and Zed.
 - Built a small read-only prototype on the VS Code Extension API.
+- Added a dedicated coaching panel with hint progression and buttons to open the context files sent to the model.
 - Defined a context confirmation step, API-key storage in editor secret storage, and no automatic edits or command execution.
 
 ## What was skipped

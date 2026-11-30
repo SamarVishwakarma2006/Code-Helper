@@ -18,7 +18,7 @@ See [the architecture and compatibility notes](docs/ARCHITECTURE.md) and [curren
 4. Run **Learning Coach: Set Model API Key** from the Command Palette. For a local endpoint that requires no key, skip this step.
 5. Run **Learning Coach: Check Model Connection** to check the endpoint without sending project files.
 6. Open a code file, then run **Learning Coach: Ask for a Hint**. Select which code context to send before the request is made.
-7. Run **Learning Coach: Reveal the Next Hint** when you want more specific guidance.
+7. Read the hint in the Learning Coach panel, open a cited project file from that panel, or reveal the next hint there.
 
 The model endpoint must support the OpenAI chat-completions request and response shape. The extension sends the chosen context only after you select it in the editor. The API key is stored through VS Code secret storage.
 

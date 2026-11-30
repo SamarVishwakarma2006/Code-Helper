@@ -150,10 +150,10 @@ These should be decided after Phase 1 evidence and a host compatibility spike, n
 ## 11. Current prototype mapping
 
 - `src/coach.js` contains host-neutral hint prompting, lexical file ranking, and the OpenAI-compatible request function.
-- `src/vscode.js` is the first host adapter. It gathers editor/workspace context, lets the user choose sources, uses IDE secret storage, and renders responses in an output channel.
+- `src/vscode.js` is the first host adapter. It gathers editor/workspace context, lets the user choose sources, uses IDE secret storage, and renders responses and source links in a sandboxed webview panel.
 - `package.json` declares the VS Code commands and settings.
 
-This is a technical spike. The related-file ranker is intentionally simple, source references are text paths, and the experience has not been checked in other IDEs.
+This is a technical spike. The related-file ranker is intentionally simple, and the experience has not been checked in other IDEs.
 
 ## 12. Technical references
 

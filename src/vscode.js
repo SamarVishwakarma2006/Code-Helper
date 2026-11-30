@@ -1,4 +1,5 @@
 const vscode = require("vscode");
+const crypto = require("crypto");
 const { buildMessages, rankRelatedFiles, requestHint } = require("./coach");
 
 const SECRET_KEY = "codeLearningCoach.apiKey";
@@ -6,11 +7,9 @@ const CODE_GLOB = "**/*.{js,jsx,ts,tsx,mjs,cjs,py,java,go,rs,cs,cpp,c,h,html,css
 const EXCLUDED = "**/{node_modules,.git,dist,build,vendor,.next,.venv}/**";
 const MAX_FILE_BYTES = 80_000;
 let session;
+let panel;
 
 function activate(context) {
-  const output = vscode.window.createOutputChannel("Code Learning Coach");
-  context.subscriptions.push(output);
-
   context.subscriptions.push(
     vscode.commands.registerCommand("codeLearningCoach.setApiKey", async () => {
       const value = await vscode.window.showInputBox({
@@ -29,8 +28,8 @@ function activate(context) {
       vscode.window.showInformationMessage("Model API key cleared.");
     }),
     vscode.commands.registerCommand("codeLearningCoach.checkProvider", () => checkProvider(context)),
-    vscode.commands.registerCommand("codeLearningCoach.ask", () => askForHint(context, output)),
-    vscode.commands.registerCommand("codeLearningCoach.nextHint", () => revealNextHint(context, output))
+    vscode.commands.registerCommand("codeLearningCoach.ask", () => askForHint(context)),
+    vscode.commands.registerCommand("codeLearningCoach.nextHint", () => revealNextHint(context))
   );
 }
 
@@ -73,7 +72,7 @@ async function checkProvider(context) {
   });
 }
 
-async function askForHint(context, output) {
+async function askForHint(context) {
   const question = await vscode.window.showInputBox({
     title: "What are you working on?",
     prompt: "Describe the task or confusion. The coach will give a hint, not write the solution.",
@@ -83,6 +82,7 @@ async function askForHint(context, output) {
 
   const editor = vscode.window.activeTextEditor;
   const activePath = editor?.document.uri.fsPath || "";
+  const activeUri = editor?.document.uri;
   const activeText = editor
     ? (editor.selection.isEmpty ? editor.document.getText() : editor.document.getText(editor.selection)).slice(0, 12_000)
     : "";
@@ -95,9 +95,13 @@ async function askForHint(context, output) {
     activePath: chosen.includeActive ? activePath : "",
     activeText: chosen.includeActive ? activeText : "",
     relatedFiles: chosen.relatedFiles,
+    sources: [
+      ...(chosen.includeActive && activeUri ? [{ label: vscode.workspace.asRelativePath(activeUri), uri: activeUri }] : []),
+      ...chosen.relatedFiles.map((file) => ({ label: file.path, uri: file.uri }))
+    ],
     hints: []
   };
-  await generateHint(context, output, false);
+  await generateHint(context, false);
 }
 
 async function collectRelatedFiles(question, activeText, activePath) {
@@ -112,7 +116,7 @@ async function collectRelatedFiles(question, activeText, activePath) {
       const data = await vscode.workspace.fs.readFile(uri);
       if (data.byteLength > MAX_FILE_BYTES || bytesRead + data.byteLength > 1_000_000) continue;
       bytesRead += data.byteLength;
-      files.push({ path, text: Buffer.from(data).toString("utf8").slice(0, 4_000) });
+      files.push({ path, uri, text: Buffer.from(data).toString("utf8").slice(0, 4_000) });
     } catch {
       // Unreadable files are omitted from optional project context.
     }
@@ -159,7 +163,7 @@ async function confirmContext(activePath, activeText, relatedFiles) {
   };
 }
 
-async function generateHint(context, output, isNext) {
+async function generateHint(context, isNext) {
   const config = vscode.workspace.getConfiguration("codeLearningCoach");
   const endpoint = config.get("endpoint", "").trim();
   const model = config.get("model", "").trim();
@@ -186,11 +190,7 @@ async function generateHint(context, output, isNext) {
         signal: controller.signal
       });
       session.hints.push(answer);
-      output.clear();
-      output.appendLine(`Question: ${session.question}\n`);
-      output.appendLine(`Hint ${session.hints.length}\n`);
-      output.appendLine(answer);
-      output.show(true);
+      showSession(context);
     } catch (error) {
       const message = error.name === "AbortError" ? "Request cancelled or timed out." : error.message;
       vscode.window.showErrorMessage(message);
@@ -201,7 +201,7 @@ async function generateHint(context, output, isNext) {
   });
 }
 
-async function revealNextHint(context, output) {
+async function revealNextHint(context) {
   if (!session) {
     vscode.window.showInformationMessage("Ask for a hint first.");
     return;
@@ -210,11 +210,94 @@ async function revealNextHint(context, output) {
     vscode.window.showInformationMessage("You have reached the last hint level. Start a new question to reset.");
     return;
   }
-  await generateHint(context, output, true);
+  await generateHint(context, true);
+}
+
+function showSession(context) {
+  if (!panel) {
+    panel = vscode.window.createWebviewPanel(
+      "codeLearningCoach.session",
+      "Learning Coach",
+      vscode.ViewColumn.Beside,
+      { enableScripts: true, retainContextWhenHidden: true }
+    );
+    panel.onDidDispose(() => { panel = undefined; });
+    panel.webview.onDidReceiveMessage(async (message) => {
+      if (message?.type === "nextHint") await revealNextHint(context);
+      if (message?.type === "openSource" && Number.isInteger(message.index)) {
+        await openSource(message.index);
+      }
+    });
+  }
+  panel.webview.html = renderSession(session);
+  panel.reveal(vscode.ViewColumn.Beside, true);
+}
+
+async function openSource(index) {
+  const source = session?.sources[index];
+  if (!source) return;
+  try {
+    const document = await vscode.workspace.openTextDocument(source.uri);
+    await vscode.window.showTextDocument(document, { viewColumn: vscode.ViewColumn.One, preserveFocus: true });
+  } catch (error) {
+    vscode.window.showErrorMessage(`Could not open ${source.label}: ${error.message}`);
+  }
+}
+
+function renderSession(current) {
+  const nonce = crypto.randomBytes(16).toString("base64");
+  const hints = current.hints.map((hint, index) => `
+    <article class="hint"><h2>Hint ${index + 1}</h2><div class="text">${escapeHtml(hint)}</div></article>
+  `).join("");
+  const sources = current.sources.length ? `
+    <section><h2>Context sent</h2><ul>${current.sources.map((source, index) => `
+      <li><button class="link" data-action="openSource" data-index="${index}">${escapeHtml(source.label)}</button></li>
+    `).join("")}</ul></section>
+  ` : "";
+  const nextHint = current.hints.length < 3
+    ? '<button class="primary" data-action="nextHint">Reveal next hint</button>'
+    : '<p class="muted">You have reached the last hint. Start a new question to begin again.</p>';
+
+  return `<!DOCTYPE html>
+  <html lang="en"><head><meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}';">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style nonce="${nonce}">
+      body { padding: 16px; color: var(--vscode-foreground); font-family: var(--vscode-font-family); }
+      h1 { font-size: 1.2rem; } h2 { font-size: 1rem; }
+      .hint { border-left: 2px solid var(--vscode-focusBorder); padding: 4px 12px; margin: 18px 0; }
+      .text { white-space: pre-wrap; line-height: 1.5; }
+      button { font: inherit; cursor: pointer; }
+      .primary { padding: 6px 12px; color: var(--vscode-button-foreground); background: var(--vscode-button-background); border: 0; }
+      .link { padding: 0; border: 0; color: var(--vscode-textLink-foreground); background: transparent; text-decoration: underline; }
+      .muted { color: var(--vscode-descriptionForeground); }
+    </style></head>
+    <body>
+      <h1>${escapeHtml(current.question)}</h1>
+      ${hints || '<p class="muted">Preparing your first hint…</p>'}
+      ${sources}
+      ${nextHint}
+      <script nonce="${nonce}">
+        const vscode = acquireVsCodeApi();
+        document.addEventListener('click', (event) => {
+          const button = event.target.closest('[data-action]');
+          if (!button) return;
+          if (button.dataset.action === 'nextHint') vscode.postMessage({ type: 'nextHint' });
+          if (button.dataset.action === 'openSource') vscode.postMessage({ type: 'openSource', index: Number(button.dataset.index) });
+        });
+      </script>
+    </body></html>`;
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
 }
 
 function deactivate() {
   session = undefined;
+  panel?.dispose();
 }
 
 module.exports = { activate, deactivate };
