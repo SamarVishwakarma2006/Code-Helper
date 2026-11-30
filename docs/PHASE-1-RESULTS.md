@@ -12,6 +12,7 @@
 - Related project examples now include a matching-line excerpt and open at that line in the editor.
 - Active editor context now uses a bounded excerpt around the cursor when there is no selection; an explicit selection remains the chosen context.
 - Replaced the short context picker preview with a dedicated confirmation panel showing each full excerpt before the user chooses what to send.
+- The confirmation panel now shows the question, earlier hints and attempts, and previously approved excerpts included in attempt reviews, matching the actual request payload.
 - The coaching panel now retains and displays those exact excerpt snapshots after a request, with an action to open each source file.
 - Restricted both webviews to inline content by disabling access to local resource roots.
 - Context selection and the coach panel show the shared terms that caused a project file to be suggested.

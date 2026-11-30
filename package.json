@@ -20,7 +20,7 @@
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": "limited",
-      "description": "In Restricted Mode, the coach sends only your typed question and attempt; it does not read or send workspace files."
+      "description": "In Restricted Mode, the coach uses your typed question and attempts with the current session's coaching history; it does not read or send workspace files."
     }
   },
   "activationEvents": [

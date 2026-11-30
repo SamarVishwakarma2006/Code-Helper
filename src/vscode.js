@@ -158,7 +158,7 @@ async function askForHint(context) {
   const { activePath, activeUri, activeLine, activeText } = getEditorContext(vscode.window.activeTextEditor);
   const relatedFiles = await collectRelatedFiles(question, activeText, activePath);
   if (generation !== sessionGeneration) return;
-  const chosen = await confirmContext(activePath, activeLine, activeText, relatedFiles, provider.label);
+  const chosen = await confirmContext(activePath, activeLine, activeText, relatedFiles, provider.label, { question });
   if (!chosen || generation !== sessionGeneration) return;
 
   cancelActiveRequest();
@@ -226,7 +226,7 @@ function getEditorContext(editor) {
   };
 }
 
-async function confirmContext(activePath, activeLine, activeText, relatedFiles, providerLabel) {
+async function confirmContext(activePath, activeLine, activeText, relatedFiles, providerLabel, requestContext = {}) {
   closeContextPicker();
   const items = [];
   if (activeText) {
@@ -245,7 +245,7 @@ async function confirmContext(activePath, activeLine, activeText, relatedFiles, 
     file
   })));
 
-  if (!items.length) {
+  if (!items.length && !requestContext.pendingAttempt) {
     const answer = await vscode.window.showWarningMessage(
       `No code context was found. Send only your question to ${providerLabel}?`,
       { modal: true },
@@ -282,7 +282,7 @@ async function confirmContext(activePath, activeLine, activeText, relatedFiles, 
         relatedFiles: selected.filter((item) => item.kind === "related").map((item) => item.file)
       });
     });
-    preview.webview.html = renderContextPreview(items, providerLabel);
+    preview.webview.html = renderContextPreview(items, providerLabel, requestContext);
   });
 }
 
@@ -413,7 +413,7 @@ async function reviewAttempt(context) {
   if (!reasoning?.trim() || session !== currentSession) return;
 
   if (!vscode.workspace.isTrusted) {
-    vscode.window.showInformationMessage(`Restricted Mode: your typed attempt will be sent to ${currentSession.provider.label}; workspace files will not be read.`);
+    vscode.window.showInformationMessage(`Restricted Mode: your attempt and coaching history will be sent to ${currentSession.provider.label}; workspace files will not be read.`);
     const attempt = {
       afterHint: currentSession.hints.length,
       reasoning: reasoning.trim(),
@@ -433,7 +433,13 @@ async function reviewAttempt(context) {
   const { activePath, activeUri, activeLine, activeText } = getEditorContext(vscode.window.activeTextEditor);
   const relatedFiles = await collectRelatedFiles(reasoning, activeText, activePath);
   if (session !== currentSession) return;
-  const chosen = await confirmContext(activePath, activeLine, activeText, relatedFiles, currentSession.provider.label);
+  const chosen = await confirmContext(activePath, activeLine, activeText, relatedFiles, currentSession.provider.label, {
+    question: currentSession.question,
+    hints: currentSession.hints,
+    attempts: currentSession.attempts,
+    pendingAttempt: reasoning.trim(),
+    previousSources: currentSession.sources
+  });
   if (!chosen || session !== currentSession) return;
 
   const attempt = {
@@ -500,8 +506,25 @@ function showSession(context) {
   panel.reveal(vscode.ViewColumn.Beside, true);
 }
 
-function renderContextPreview(items, providerLabel) {
+function renderContextPreview(items, providerLabel, requestContext) {
   const nonce = crypto.randomBytes(16).toString("base64");
+  const requestBlocks = [
+    ...(requestContext.question ? [{ label: "Question", text: requestContext.question }] : []),
+    ...(requestContext.hints || []).map((text, index) => ({ label: `Earlier hint ${index + 1}`, text })),
+    ...(requestContext.attempts || []).map((attempt) => ({ label: `Earlier attempt after hint ${attempt.afterHint}`, text: attempt.reasoning })),
+    ...(requestContext.pendingAttempt ? [{ label: "Your current attempt", text: requestContext.pendingAttempt }] : [])
+  ];
+  const requestDetails = requestBlocks.length ? `
+    <section><h2>Request details</h2>${requestBlocks.map((block) => `
+      <article class="context"><strong>${escapeHtml(block.label)}</strong><pre>${escapeHtml(block.text)}</pre></article>
+    `).join("")}</section>
+  ` : "";
+  const previousSources = requestContext.previousSources || [];
+  const previousContext = previousSources.length ? `
+    <section><h2>Previously approved excerpts also included</h2>${previousSources.map((source) => `
+      <details class="context"><summary>${escapeHtml(source.label)}</summary><p class="muted">${escapeHtml(source.reason || "")}</p><pre>${escapeHtml(source.text || "")}</pre></details>
+    `).join("")}</section>
+  ` : "";
   const contexts = items.map((item, index) => `
     <article class="context">
       <label class="choice">
@@ -527,9 +550,12 @@ function renderContextPreview(items, providerLabel) {
     </style></head>
     <body>
       <h1>Choose code context</h1>
-      <p>Review the full excerpts below. Only checked code and your question will be sent to ${escapeHtml(providerLabel)}. Nothing is sent until you confirm.</p>
+      <p>This request will go to ${escapeHtml(providerLabel)}. Review the request details and code below. Nothing is sent until you confirm.</p>
+      ${requestDetails}
+      ${previousContext}
+      ${items.length ? "" : '<p class="muted">No new code excerpts were found for this request.</p>'}
       ${contexts}
-      <p><button id="send" class="primary">Send question and selected context</button> <button id="cancel">Cancel</button></p>
+      <p><button id="send" class="primary">Send this request</button> <button id="cancel">Cancel</button></p>
       <script nonce="${nonce}">
         const vscode = acquireVsCodeApi();
         document.getElementById('send').addEventListener('click', () => {
