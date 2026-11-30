@@ -9,6 +9,7 @@ const MAX_FILE_BYTES = 80_000;
 let session;
 let sessionGeneration = 0;
 let panel;
+let contextPanel;
 let activeRequestController;
 
 function activate(context) {
@@ -124,6 +125,7 @@ function getProviderSettings() {
 
 async function askForHint(context) {
   const generation = ++sessionGeneration;
+  closeContextPicker();
   const question = await vscode.window.showInputBox({
     title: "What are you working on?",
     prompt: "Describe the task or confusion. The coach will give a hint, not write the solution.",
@@ -156,7 +158,7 @@ async function askForHint(context) {
   const { activePath, activeUri, activeLine, activeText } = getEditorContext(vscode.window.activeTextEditor);
   const relatedFiles = await collectRelatedFiles(question, activeText, activePath);
   if (generation !== sessionGeneration) return;
-  const chosen = await confirmContext(activePath, activeText, relatedFiles, provider.label);
+  const chosen = await confirmContext(activePath, activeLine, activeText, relatedFiles, provider.label);
   if (!chosen || generation !== sessionGeneration) return;
 
   cancelActiveRequest();
@@ -224,20 +226,21 @@ function getEditorContext(editor) {
   };
 }
 
-async function confirmContext(activePath, activeText, relatedFiles, providerLabel) {
+async function confirmContext(activePath, activeLine, activeText, relatedFiles, providerLabel) {
+  closeContextPicker();
   const items = [];
   if (activeText) {
     items.push({
       label: activePath ? vscode.workspace.asRelativePath(activePath) : "Current selection",
-      description: "Active editor context",
-      detail: activeText.slice(0, 180).replace(/\s+/g, " "),
+      description: `Active editor context · lines ${activeLineRange(activeLine, activeText)}`,
+      text: activeText,
       kind: "active"
     });
   }
   items.push(...relatedFiles.map((file) => ({
     label: file.path,
-    description: `Shared terms: ${file.matchedTerms.join(", ")}`,
-    detail: file.text.slice(0, 180).replace(/\s+/g, " "),
+    description: `Lines ${activeLineRange(file.contextStartLine, file.text)} · shared terms: ${file.matchedTerms.join(", ")}`,
+    text: file.text,
     kind: "related",
     file
   })));
@@ -251,16 +254,47 @@ async function confirmContext(activePath, activeText, relatedFiles, providerLabe
     return answer === "Send question" ? { includeActive: false, relatedFiles: [] } : null;
   }
 
-  const selected = await vscode.window.showQuickPick(items, {
-    canPickMany: true,
-    title: "Choose code to include in your request",
-    placeHolder: `Selected files and excerpts will be sent to ${providerLabel}`
+  return new Promise((resolve) => {
+    const preview = vscode.window.createWebviewPanel(
+      "codeLearningCoach.contextPreview",
+      "Choose Code Context",
+      vscode.ViewColumn.Beside,
+      { enableScripts: true }
+    );
+    contextPanel = preview;
+    let finished = false;
+    const finish = (result) => {
+      if (finished) return;
+      finished = true;
+      if (contextPanel === preview) contextPanel = undefined;
+      preview.dispose();
+      resolve(result);
+    };
+    preview.onDidDispose(() => finish(null));
+    preview.webview.onDidReceiveMessage((message) => {
+      if (message?.type === "cancel") return finish(null);
+      if (message?.type !== "confirm" || !Array.isArray(message.selected)) return;
+      const selected = message.selected
+        .filter((index) => Number.isInteger(index) && index >= 0 && index < items.length)
+        .map((index) => items[index]);
+      finish({
+        includeActive: selected.some((item) => item.kind === "active"),
+        relatedFiles: selected.filter((item) => item.kind === "related").map((item) => item.file)
+      });
+    });
+    preview.webview.html = renderContextPreview(items, providerLabel);
   });
-  if (!selected) return null;
-  return {
-    includeActive: selected.some((item) => item.kind === "active"),
-    relatedFiles: selected.filter((item) => item.kind === "related").map((item) => item.file)
-  };
+}
+
+function activeLineRange(startLine, text) {
+  const lineCount = Math.max(1, text.split(/\r?\n/).length);
+  const endLine = startLine + lineCount - 1;
+  return startLine === endLine ? `${startLine}` : `${startLine}–${endLine}`;
+}
+
+function closeContextPicker() {
+  contextPanel?.dispose();
+  contextPanel = undefined;
 }
 
 async function generateHint(context, isNext, isReflection = false) {
@@ -346,6 +380,7 @@ async function revealNextHint(context) {
 
 function clearSession() {
   sessionGeneration += 1;
+  closeContextPicker();
   if (!session) return;
   cancelActiveRequest();
   session = undefined;
@@ -398,7 +433,7 @@ async function reviewAttempt(context) {
   const { activePath, activeUri, activeLine, activeText } = getEditorContext(vscode.window.activeTextEditor);
   const relatedFiles = await collectRelatedFiles(reasoning, activeText, activePath);
   if (session !== currentSession) return;
-  const chosen = await confirmContext(activePath, activeText, relatedFiles, currentSession.provider.label);
+  const chosen = await confirmContext(activePath, activeLine, activeText, relatedFiles, currentSession.provider.label);
   if (!chosen || session !== currentSession) return;
 
   const attempt = {
@@ -463,6 +498,47 @@ function showSession(context) {
   }
   panel.webview.html = renderSession(session);
   panel.reveal(vscode.ViewColumn.Beside, true);
+}
+
+function renderContextPreview(items, providerLabel) {
+  const nonce = crypto.randomBytes(16).toString("base64");
+  const contexts = items.map((item, index) => `
+    <article class="context">
+      <label class="choice">
+        <input type="checkbox" value="${index}">
+        <span><strong>${escapeHtml(item.label)}</strong><br><span class="muted">${escapeHtml(item.description)}</span></span>
+      </label>
+      <pre>${escapeHtml(item.text)}</pre>
+    </article>
+  `).join("");
+
+  return `<!DOCTYPE html>
+  <html lang="en"><head><meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}';">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style nonce="${nonce}">
+      body { padding: 16px; color: var(--vscode-foreground); font-family: var(--vscode-font-family); }
+      h1 { font-size: 1.2rem; } .muted { color: var(--vscode-descriptionForeground); }
+      .context { border: 1px solid var(--vscode-panel-border); margin: 16px 0; padding: 12px; }
+      .choice { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+      input { margin-top: 4px; } pre { overflow: auto; padding: 10px; background: var(--vscode-textCodeBlock-background); white-space: pre-wrap; }
+      button { font: inherit; padding: 6px 12px; cursor: pointer; }
+      .primary { color: var(--vscode-button-foreground); background: var(--vscode-button-background); border: 0; }
+    </style></head>
+    <body>
+      <h1>Choose code context</h1>
+      <p>Review the full excerpts below. Only checked code and your question will be sent to ${escapeHtml(providerLabel)}. Nothing is sent until you confirm.</p>
+      ${contexts}
+      <p><button id="send" class="primary">Send question and selected context</button> <button id="cancel">Cancel</button></p>
+      <script nonce="${nonce}">
+        const vscode = acquireVsCodeApi();
+        document.getElementById('send').addEventListener('click', () => {
+          const selected = [...document.querySelectorAll('input[type="checkbox"]:checked')].map((item) => Number(item.value));
+          vscode.postMessage({ type: 'confirm', selected });
+        });
+        document.getElementById('cancel').addEventListener('click', () => vscode.postMessage({ type: 'cancel' }));
+      </script>
+    </body></html>`;
 }
 
 async function openSource(index) {
@@ -552,6 +628,7 @@ function escapeHtml(value) {
 }
 
 function deactivate() {
+  closeContextPicker();
   session = undefined;
   panel?.dispose();
 }

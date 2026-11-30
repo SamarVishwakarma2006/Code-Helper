@@ -18,7 +18,7 @@ See [the architecture and compatibility notes](docs/ARCHITECTURE.md) and [curren
 3. In the development host, set `codeLearningCoach.model` in User Settings to a model name accepted by your endpoint. The endpoint defaults to the OpenAI-compatible chat-completions URL and can be changed in User Settings. Workspace settings cannot replace the configured provider.
 4. Run **Learning Coach: Set Model API Key** from the Command Palette. For a local endpoint that requires no key, skip this step.
 5. Run **Learning Coach: Check Model Connection** to check the endpoint without sending project files.
-6. Open a code file, then run **Learning Coach: Ask for a Hint**. With no selection, the coach uses a short excerpt around the cursor; a selection sends only the selected text. The extension shows the model and endpoint host before sending, and lets you choose the code context.
+6. Open a code file, then run **Learning Coach: Ask for a Hint**. With no selection, the coach uses a short excerpt around the cursor; a selection sends only the selected text. The extension shows the model and endpoint host and lets you inspect full code excerpts and choose what to send.
 7. Read the hint in the Learning Coach panel, open a cited project file from that panel, reveal another hint, review your attempt, check your understanding, or start another question from the panel.
 
 To create a local installable package, run `npm run package:vsix`. In a VS Code-compatible editor, use **Extensions: Install from VSIX...** and select the generated `.vsix` file. Cursor documents manual VSIX installation; runtime compatibility still needs verification.

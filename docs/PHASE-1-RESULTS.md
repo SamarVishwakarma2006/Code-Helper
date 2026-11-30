@@ -11,6 +11,7 @@
 - Added a dedicated coaching panel with hint progression and buttons to open the context files sent to the model.
 - Related project examples now include a matching-line excerpt and open at that line in the editor.
 - Active editor context now uses a bounded excerpt around the cursor when there is no selection; an explicit selection remains the chosen context.
+- Replaced the short context picker preview with a dedicated confirmation panel showing each full excerpt before the user chooses what to send.
 - Context selection and the coach panel show the shared terms that caused a project file to be suggested.
 - Related-file ranking now scans each bounded candidate file fully while sending only a short excerpt around the best matching line.
 - Learners can describe an attempt after a hint; the next response includes that reasoning and the newly selected editor context.

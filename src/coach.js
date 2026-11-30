@@ -50,6 +50,7 @@ function rankRelatedFiles(question, activeText, files, limit) {
       return {
         ...file,
         text: lines.slice(firstLine, lastLine).join("\n"),
+        contextStartLine: firstLine + 1,
         line: bestLine + 1,
         matchedTerms,
         score: score + bestLineScore
