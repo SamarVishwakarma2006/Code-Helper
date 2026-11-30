@@ -27,6 +27,7 @@ The model endpoint must support the OpenAI chat-completions request and response
 - `Learning Coach: Ask for a Hint`
 - `Learning Coach: Reveal the Next Hint`
 - `Learning Coach: Review My Attempt`
+- `Learning Coach: Clear Current Session`
 - `Learning Coach: Check Model Connection`
 - `Learning Coach: Set Model API Key`
 - `Learning Coach: Clear Model API Key`
@@ -42,5 +43,5 @@ npm run check
 - No interviews or learning-outcome evaluation have been conducted; see [Phase 1 results](docs/PHASE-1-RESULTS.md).
 - Related code examples use simple lexical matching and may be irrelevant. Check selected files before sending them.
 - Hint quality depends on the configured model and endpoint.
-- Session hints are held in memory and reset when the extension host reloads.
+- Session hints and attempts are held in memory and can be cleared from the panel or Command Palette; they reset when the extension host reloads.
 - This is a local development prototype, not a published extension. The publisher and marketplace setup remain unconfigured.

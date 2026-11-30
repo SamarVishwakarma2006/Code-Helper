@@ -8,6 +8,7 @@ const EXCLUDED = "**/{node_modules,.git,dist,build,vendor,.next,.venv}/**";
 const MAX_FILE_BYTES = 80_000;
 let session;
 let panel;
+let activeRequestController;
 
 function activate(context) {
   context.subscriptions.push(
@@ -27,6 +28,7 @@ function activate(context) {
       await context.secrets.delete(SECRET_KEY);
       vscode.window.showInformationMessage("Model API key cleared.");
     }),
+    vscode.commands.registerCommand("codeLearningCoach.clearSession", () => clearSession()),
     vscode.commands.registerCommand("codeLearningCoach.checkProvider", () => checkProvider(context)),
     vscode.commands.registerCommand("codeLearningCoach.ask", () => askForHint(context)),
     vscode.commands.registerCommand("codeLearningCoach.nextHint", () => revealNextHint(context)),
@@ -168,6 +170,12 @@ async function confirmContext(activePath, activeText, relatedFiles) {
 }
 
 async function generateHint(context, isNext) {
+  if (!session) return;
+  if (activeRequestController) {
+    vscode.window.showInformationMessage("A coaching request is already in progress.");
+    return;
+  }
+  const currentSession = session;
   const config = vscode.workspace.getConfiguration("codeLearningCoach");
   const endpoint = config.get("endpoint", "").trim();
   const model = config.get("model", "").trim();
@@ -178,6 +186,7 @@ async function generateHint(context, isNext) {
   }
 
   const controller = new AbortController();
+  activeRequestController = controller;
   const timeout = setTimeout(() => controller.abort(), 60_000);
   await vscode.window.withProgress({
     location: vscode.ProgressLocation.Notification,
@@ -190,17 +199,20 @@ async function generateHint(context, isNext) {
         endpoint,
         model,
         apiKey,
-        messages: buildMessages({ ...session, previousHints: session.hints }),
+        messages: buildMessages({ ...currentSession, previousHints: currentSession.hints }),
         signal: controller.signal
       });
-      session.hints.push(answer);
+      if (session !== currentSession) return;
+      currentSession.hints.push(answer);
       showSession(context);
     } catch (error) {
+      if (session !== currentSession) return;
       const message = error.name === "AbortError" ? "Request cancelled or timed out." : error.message;
       vscode.window.showErrorMessage(message);
     } finally {
       cancel.dispose();
       clearTimeout(timeout);
+      if (activeRequestController === controller) activeRequestController = undefined;
     }
   });
 }
@@ -215,6 +227,16 @@ async function revealNextHint(context) {
     return;
   }
   await generateHint(context, true);
+}
+
+function clearSession() {
+  if (!session) return;
+  activeRequestController?.abort();
+  activeRequestController = undefined;
+  session = undefined;
+  panel?.dispose();
+  panel = undefined;
+  vscode.window.showInformationMessage("The coaching session was cleared from memory.");
 }
 
 async function reviewAttempt(context) {
@@ -276,6 +298,7 @@ function showSession(context) {
     panel.webview.onDidReceiveMessage(async (message) => {
       if (message?.type === "nextHint") await revealNextHint(context);
       if (message?.type === "reviewAttempt") await reviewAttempt(context);
+      if (message?.type === "clearSession") clearSession();
       if (message?.type === "openSource" && Number.isInteger(message.index)) {
         await openSource(message.index);
       }
@@ -337,6 +360,7 @@ function renderSession(current) {
       ${hints || '<p class="muted">Preparing your first hint…</p>'}
       ${sources}
       ${nextHint}
+      <p><button data-action="clearSession">Clear this session</button></p>
       <script nonce="${nonce}">
         const vscode = acquireVsCodeApi();
         document.addEventListener('click', (event) => {
@@ -344,6 +368,7 @@ function renderSession(current) {
           if (!button) return;
           if (button.dataset.action === 'nextHint') vscode.postMessage({ type: 'nextHint' });
           if (button.dataset.action === 'reviewAttempt') vscode.postMessage({ type: 'reviewAttempt' });
+          if (button.dataset.action === 'clearSession') vscode.postMessage({ type: 'clearSession' });
           if (button.dataset.action === 'openSource') vscode.postMessage({ type: 'openSource', index: Number(button.dataset.index) });
         });
       </script>

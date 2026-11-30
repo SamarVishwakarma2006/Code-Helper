@@ -68,7 +68,7 @@ Defines a provider-neutral request/response contract, including streaming, cance
 
 ### Local state
 
-Stores preferences, session history, and any derived project index locally by default. Separate disposable retrieval data from user-authored notes. Provide reset and deletion paths. Do not persist source code into long-term memory unless a later, explicit product decision justifies it.
+The MVP keeps the active session in extension memory only; it does not persist conversation history, attempts, or source code. The model API key uses host secure storage. Add durable preferences or history only with an explicit product decision and visible reset/deletion controls.
 
 ## 5. Core data contracts (conceptual)
 

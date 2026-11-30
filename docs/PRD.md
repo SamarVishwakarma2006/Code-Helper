@@ -57,7 +57,7 @@ The product hypothesis is that users will learn and retain more when help is con
 - Task context assembled from the current selection, active file, and a small set of user-approved related files.
 - A graduated help flow: guiding question, conceptual hint, more specific hint, then an explanation or pseudocode. Do not provide a complete patch as the default response.
 - Project pattern recall that links to source locations and explains why they may be relevant.
-- Clear controls to inspect and limit the context sent to a model, plus a way to clear local learning history.
+- Clear controls to inspect and limit the context sent to a model, plus a way to clear the active in-memory session. Long-term learning history is out of scope for the MVP.
 - Provider boundary so the coaching core is not coupled to a single model vendor.
 - Visible error, loading, and “not enough context” states.
 
@@ -83,7 +83,7 @@ The product hypothesis is that users will learn and retain more when help is con
 - **FR-4 User-authored changes:** The MVP does not apply edits or run commands. Any future action-taking mode must be separately designed and explicitly opt-in.
 - **FR-5 Context visibility:** Before sending a request, the user can see or adjust the relevant context and provider settings.
 - **FR-6 Host consistency:** Core coaching behaviors and terminology stay consistent across integrations, subject to documented host limitations.
-- **FR-7 Recoverability:** The user can clear local history and reset learned preferences.
+- **FR-7 Recoverability:** The user can clear the active in-memory session. The MVP does not persist learning history or preferences.
 
 ## 8. Non-functional requirements
 
