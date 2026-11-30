@@ -57,7 +57,7 @@ npm run package:vsix
 ## Known limits
 
 - No interviews or learning-outcome evaluation have been conducted; see [Phase 1 results](docs/PHASE-1-RESULTS.md).
-- Related code examples use simple lexical matching and may be irrelevant. Check selected files before sending them.
+- Related code examples use simple lexical matching and may be irrelevant. The extension shows matching terms and excerpts; check selected files before sending them.
 - Hint quality depends on the configured model and endpoint.
 - Session hints and attempts are held in memory and can be cleared from the panel or Command Palette; they reset when the extension host reloads.
 - This is a local development prototype, not a published extension. The publisher and marketplace setup remain unconfigured.

@@ -148,8 +148,8 @@ async function askForHint(context) {
     reflections: [],
     restrictedMode: false,
     sources: [
-      ...(chosen.includeActive && activeUri ? [{ label: `${vscode.workspace.asRelativePath(activeUri)}:${activeLine}`, uri: activeUri, line: activeLine }] : []),
-      ...chosen.relatedFiles.map((file) => ({ label: `${file.path}:${file.line}`, uri: file.uri, line: file.line }))
+      ...(chosen.includeActive && activeUri ? [{ label: `${vscode.workspace.asRelativePath(activeUri)}:${activeLine}`, uri: activeUri, line: activeLine, reason: "Active editor content" }] : []),
+      ...chosen.relatedFiles.map((file) => ({ label: `${file.path}:${file.line}`, uri: file.uri, line: file.line, reason: `Shared terms: ${file.matchedTerms.join(", ")}` }))
     ],
     hints: []
   };
@@ -188,7 +188,7 @@ async function confirmContext(activePath, activeText, relatedFiles) {
   }
   items.push(...relatedFiles.map((file) => ({
     label: file.path,
-    description: "Related project example",
+    description: `Shared terms: ${file.matchedTerms.join(", ")}`,
     detail: file.text.slice(0, 180).replace(/\s+/g, " "),
     kind: "related",
     file
@@ -362,8 +362,8 @@ async function reviewAttempt(context) {
   else session.attempts[previousAttempt] = attempt;
 
   session.sources.push(
-    ...(chosen.includeActive && activeUri ? [{ label: `${vscode.workspace.asRelativePath(activeUri)}:${activeLine}`, uri: activeUri, line: activeLine }] : []),
-    ...chosen.relatedFiles.map((file) => ({ label: `${file.path}:${file.line}`, uri: file.uri, line: file.line }))
+    ...(chosen.includeActive && activeUri ? [{ label: `${vscode.workspace.asRelativePath(activeUri)}:${activeLine}`, uri: activeUri, line: activeLine, reason: "Active editor content" }] : []),
+    ...chosen.relatedFiles.map((file) => ({ label: `${file.path}:${file.line}`, uri: file.uri, line: file.line, reason: `Shared terms: ${file.matchedTerms.join(", ")}` }))
   );
   await generateHint(context, true);
 }
@@ -438,7 +438,7 @@ function renderSession(current) {
   }).join("");
   const sources = current.sources.length ? `
     <section><h2>Context sent</h2><ul>${current.sources.map((source, index) => `
-      <li><button class="link" data-action="openSource" data-index="${index}">${escapeHtml(source.label)}</button></li>
+      <li><button class="link" data-action="openSource" data-index="${index}">${escapeHtml(source.label)}</button><div class="muted">${escapeHtml(source.reason || "")}</div></li>
     `).join("")}</ul></section>
   ` : "";
   const nextHint = current.hints.length < 3

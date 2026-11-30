@@ -23,7 +23,13 @@ function rankRelatedFiles(question, activeText, files, limit) {
     .map((file) => {
       const fileTerms = terms(`${file.path} ${file.text}`);
       let score = 0;
-      for (const [keyword, weight] of keywords) if (fileTerms.has(keyword)) score += weight;
+      const matchedTerms = [];
+      for (const [keyword, weight] of keywords) {
+        if (fileTerms.has(keyword)) {
+          score += weight;
+          matchedTerms.push(keyword);
+        }
+      }
       if (!score) return { ...file, score: 0 };
 
       const lines = file.text.split(/\r?\n/);
@@ -44,6 +50,7 @@ function rankRelatedFiles(question, activeText, files, limit) {
         ...file,
         text: lines.slice(firstLine, lastLine).join("\n"),
         line: bestLine + 1,
+        matchedTerms,
         score: score + bestLineScore
       };
     })
@@ -56,7 +63,7 @@ function formatContext({ activePath, activeLine, activeText, relatedFiles }) {
   return [
     `Current file: ${activePath ? `${activePath}:${activeLine}` : "none"}`,
     activeText ? `Current code:\n${activeText}` : "No active code was included.",
-    ...relatedFiles.map((file) => `Related project file: ${file.path}:${file.line}\n${file.text}`)
+    ...relatedFiles.map((file) => `Potential project match: ${file.path}:${file.line}\nShared terms: ${file.matchedTerms.join(", ")}\n${file.text}`)
   ].join("\n\n");
 }
 
@@ -71,7 +78,7 @@ function buildMessages({ question, activePath, activeLine, activeText, relatedFi
   const messages = [
     {
       role: "system",
-      content: `You are a patient programming coach. The user wants to solve the problem and write the code themselves. ${instruction} Be concise, accurate, and explicit when the provided context is insufficient. Cite file paths when referring to project code. Never claim you edited files or ran commands.`
+      content: `You are a patient programming coach. The user wants to solve the problem and write the code themselves. ${instruction} Be concise, accurate, and explicit when the provided context is insufficient. Treat shared terms as search clues, not proof that two solutions are equivalent; verify the code excerpt before calling it similar. Cite file paths when referring to project code. Never claim you edited files or ran commands.`
     },
     {
       role: "user",
