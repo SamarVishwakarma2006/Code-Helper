@@ -131,6 +131,7 @@ async function requestHint({ endpoint, model, apiKey, messages, signal }) {
   validateEndpoint(endpoint);
   const response = await fetch(endpoint, {
     method: "POST",
+    redirect: "manual",
     headers: {
       "Content-Type": "application/json",
       ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {})
@@ -138,6 +139,9 @@ async function requestHint({ endpoint, model, apiKey, messages, signal }) {
     body: JSON.stringify({ model, messages, temperature: 0.3 }),
     signal
   });
+  if (response.status >= 300 && response.status < 400) {
+    throw new Error("The model endpoint redirected the request. Set the final endpoint URL directly so the destination stays visible.");
+  }
   if (!response.ok) {
     const detail = (await response.text()).slice(0, 500);
     throw new Error(`Model request failed (${response.status}): ${detail}`);

@@ -94,7 +94,7 @@ These are conceptual boundaries, not a commitment to a serialization format or p
 
 - Never read the whole workspace silently.
 - Never send content before a user action.
-- Keep provider endpoint and model settings at application scope so a workspace cannot redirect code to another service. Show the model and endpoint host before sending content, and snapshot that provider for the full coaching session.
+- Keep provider endpoint and model settings at application scope so a workspace cannot redirect code to another service. Show the model and endpoint host before sending content, snapshot that provider for the full coaching session, and reject HTTP redirects so selected content cannot silently move to another host.
 - In Restricted Mode, do not read or send workspace files; question-only coaching remains available.
 - Do not include secrets or environment files in context retrieval by default; keep an explicit exclusion mechanism.
 - Keep provider credentials in host secure storage when available.

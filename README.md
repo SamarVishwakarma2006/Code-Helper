@@ -25,7 +25,7 @@ To create a local installable package, run `npm run package:vsix`. In a VS Code-
 
 GitHub Actions also builds the VSIX on pushes and pull requests and keeps the workflow artifact for 14 days.
 
-The model endpoint must support the OpenAI chat-completions request and response shape. Remote endpoints must use HTTPS; HTTP is accepted only for localhost. The extension shows the model and endpoint host before sending context, then keeps that provider fixed for the session. The API key is stored through VS Code secret storage.
+The model endpoint must support the OpenAI chat-completions request and response shape. Remote endpoints must use HTTPS; HTTP is accepted only for localhost. The extension shows the model and endpoint host before sending context, keeps that provider fixed for the session, and will not follow endpoint redirects. The API key is stored through VS Code secret storage.
 
 In an untrusted workspace, the coach does not read project files. It can send only the question or attempt description you typed, and shows a Restricted Mode notice.
 
