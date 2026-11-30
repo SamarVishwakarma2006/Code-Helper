@@ -78,11 +78,13 @@
       "properties": {
         "codeLearningCoach.endpoint": {
           "type": "string",
+          "scope": "application",
           "default": "https://api.openai.com/v1/chat/completions",
           "description": "OpenAI-compatible chat-completions endpoint."
         },
         "codeLearningCoach.model": {
           "type": "string",
+          "scope": "application",
           "default": "",
           "description": "Model name accepted by the configured endpoint."
         },

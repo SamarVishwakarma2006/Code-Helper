@@ -16,6 +16,7 @@
 - Added an optional self-explanation check that gives feedback without scoring or writing code.
 - Added an opt-in host compatibility report to collect API support details without workspace information or telemetry.
 - Declared limited Workspace Trust support: Restricted Mode allows question-only coaching and avoids reading project files.
+- Scoped endpoint and model settings to user settings so a repository cannot override the provider destination.
 - Added local VSIX packaging for the Cursor compatibility check; no VSIX has been installed in Cursor yet.
 - Added a GitHub Actions workflow that checks JavaScript syntax, packages the VSIX, and retains the build artifact for 14 days.
 - Defined a context confirmation step, API-key storage in editor secret storage, and no automatic edits or command execution.

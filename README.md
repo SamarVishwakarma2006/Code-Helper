@@ -15,7 +15,7 @@ See [the architecture and compatibility notes](docs/ARCHITECTURE.md) and [curren
 
 1. Open this folder in VS Code.
 2. Press `F5` to launch an Extension Development Host.
-3. In the development host, open Settings and set `codeLearningCoach.model` to a model name accepted by your endpoint. The endpoint defaults to the OpenAI-compatible chat-completions URL and can be changed with `codeLearningCoach.endpoint`.
+3. In the development host, set `codeLearningCoach.model` in User Settings to a model name accepted by your endpoint. The endpoint defaults to the OpenAI-compatible chat-completions URL and can be changed in User Settings. Workspace settings cannot replace the configured provider.
 4. Run **Learning Coach: Set Model API Key** from the Command Palette. For a local endpoint that requires no key, skip this step.
 5. Run **Learning Coach: Check Model Connection** to check the endpoint without sending project files.
 6. Open a code file, then run **Learning Coach: Ask for a Hint**. Select which code context to send before the request is made.
