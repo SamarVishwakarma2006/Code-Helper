@@ -153,13 +153,7 @@ async function askForHint(context) {
     return;
   }
 
-  const editor = vscode.window.activeTextEditor;
-  const activePath = editor?.document.uri.fsPath || "";
-  const activeUri = editor?.document.uri;
-  const activeLine = editor && !editor.selection.isEmpty ? editor.selection.start.line + 1 : 1;
-  const activeText = editor
-    ? (editor.selection.isEmpty ? editor.document.getText() : editor.document.getText(editor.selection)).slice(0, 12_000)
-    : "";
+  const { activePath, activeUri, activeLine, activeText } = getEditorContext(vscode.window.activeTextEditor);
   const relatedFiles = await collectRelatedFiles(question, activeText, activePath);
   if (generation !== sessionGeneration) return;
   const chosen = await confirmContext(activePath, activeText, relatedFiles, provider.label);
@@ -203,6 +197,31 @@ async function collectRelatedFiles(question, activeText, activePath) {
     }
   }
   return rankRelatedFiles(question, activeText, files, maxFiles);
+}
+
+function getEditorContext(editor) {
+  if (!editor) return { activePath: "", activeUri: undefined, activeLine: 1, activeText: "" };
+
+  const { document, selection } = editor;
+  const activeLine = selection.isEmpty ? selection.active.line : selection.start.line;
+  if (!selection.isEmpty) {
+    return {
+      activePath: document.uri.fsPath,
+      activeUri: document.uri,
+      activeLine: activeLine + 1,
+      activeText: document.getText(selection).slice(0, 12_000)
+    };
+  }
+
+  const firstLine = Math.max(0, activeLine - 5);
+  const lastLine = Math.min(document.lineCount - 1, activeLine + 5);
+  const range = new vscode.Range(firstLine, 0, lastLine, document.lineAt(lastLine).text.length);
+  return {
+    activePath: document.uri.fsPath,
+    activeUri: document.uri,
+    activeLine: firstLine + 1,
+    activeText: document.getText(range).slice(0, 12_000)
+  };
 }
 
 async function confirmContext(activePath, activeText, relatedFiles, providerLabel) {
@@ -376,13 +395,7 @@ async function reviewAttempt(context) {
     return;
   }
 
-  const editor = vscode.window.activeTextEditor;
-  const activePath = editor?.document.uri.fsPath || "";
-  const activeUri = editor?.document.uri;
-  const activeLine = editor && !editor.selection.isEmpty ? editor.selection.start.line + 1 : 1;
-  const activeText = editor
-    ? (editor.selection.isEmpty ? editor.document.getText() : editor.document.getText(editor.selection)).slice(0, 12_000)
-    : "";
+  const { activePath, activeUri, activeLine, activeText } = getEditorContext(vscode.window.activeTextEditor);
   const relatedFiles = await collectRelatedFiles(reasoning, activeText, activePath);
   if (session !== currentSession) return;
   const chosen = await confirmContext(activePath, activeText, relatedFiles, currentSession.provider.label);
