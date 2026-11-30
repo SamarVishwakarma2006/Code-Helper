@@ -11,6 +11,7 @@
 - Added a dedicated coaching panel with hint progression and buttons to open the context files sent to the model.
 - Related project examples now include a matching-line excerpt and open at that line in the editor.
 - Context selection and the coach panel show the shared terms that caused a project file to be suggested.
+- Related-file ranking now scans each bounded candidate file fully while sending only a short excerpt around the best matching line.
 - Learners can describe an attempt after a hint; the next response includes that reasoning and the newly selected editor context.
 - Added an in-panel action to start another coaching question without returning to the Command Palette.
 - Added an optional self-explanation check that gives feedback without scoring or writing code.

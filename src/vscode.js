@@ -168,7 +168,7 @@ async function collectRelatedFiles(question, activeText, activePath) {
       const data = await vscode.workspace.fs.readFile(uri);
       if (data.byteLength > MAX_FILE_BYTES || bytesRead + data.byteLength > 1_000_000) continue;
       bytesRead += data.byteLength;
-      files.push({ path, uri, text: Buffer.from(data).toString("utf8").slice(0, 4_000) });
+      files.push({ path, uri, text: Buffer.from(data).toString("utf8") });
     } catch {
       // Unreadable files are omitted from optional project context.
     }
