@@ -101,7 +101,7 @@ These are conceptual boundaries, not a commitment to a serialization format or p
 - Keep provider credentials in host secure storage when available.
 - Avoid logging prompts, code snippets, secrets, or responses to diagnostic telemetry.
 - Make local history inspectable and deletable.
-- Treat extension host messages and webview content as untrusted inputs; validate messages and restrict webview capabilities.
+- Treat extension host messages and webview content as untrusted inputs; validate messages, restrict webview capabilities, and set empty local resource roots when no local assets are needed.
 
 ## 8. Compatibility strategy
 

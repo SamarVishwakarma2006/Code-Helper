@@ -259,7 +259,7 @@ async function confirmContext(activePath, activeLine, activeText, relatedFiles, 
       "codeLearningCoach.contextPreview",
       "Choose Code Context",
       vscode.ViewColumn.Beside,
-      { enableScripts: true }
+      { enableScripts: true, localResourceRoots: [] }
     );
     contextPanel = preview;
     let finished = false;
@@ -482,7 +482,7 @@ function showSession(context) {
       "codeLearningCoach.session",
       "Learning Coach",
       vscode.ViewColumn.Beside,
-      { enableScripts: true, retainContextWhenHidden: true }
+      { enableScripts: true, retainContextWhenHidden: true, localResourceRoots: [] }
     );
     panel.onDidDispose(() => { panel = undefined; });
     panel.webview.onDidReceiveMessage(async (message) => {
