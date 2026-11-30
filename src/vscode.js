@@ -7,6 +7,7 @@ const CODE_GLOB = "**/*.{js,jsx,ts,tsx,mjs,cjs,py,java,go,rs,cs,cpp,c,h,html,css
 const EXCLUDED = "**/{node_modules,.git,dist,build,vendor,.next,.venv}/**";
 const MAX_FILE_BYTES = 80_000;
 let session;
+let sessionGeneration = 0;
 let panel;
 let activeRequestController;
 
@@ -114,12 +115,13 @@ function getProviderSettings() {
 }
 
 async function askForHint(context) {
+  const generation = ++sessionGeneration;
   const question = await vscode.window.showInputBox({
     title: "What are you working on?",
     prompt: "Describe the task or confusion. The coach will give a hint, not write the solution.",
     ignoreFocusOut: true
   });
-  if (!question?.trim()) return;
+  if (!question?.trim() || generation !== sessionGeneration) return;
   const provider = getProviderSettings();
   if (!provider) return;
 
@@ -150,8 +152,9 @@ async function askForHint(context) {
     ? (editor.selection.isEmpty ? editor.document.getText() : editor.document.getText(editor.selection)).slice(0, 12_000)
     : "";
   const relatedFiles = await collectRelatedFiles(question, activeText, activePath);
+  if (generation !== sessionGeneration) return;
   const chosen = await confirmContext(activePath, activeText, relatedFiles, provider.label);
-  if (!chosen) return;
+  if (!chosen || generation !== sessionGeneration) return;
 
   session = {
     question,
@@ -240,6 +243,7 @@ async function generateHint(context, isNext, isReflection = false) {
   const currentSession = session;
   const { endpoint, model } = currentSession.provider;
   const apiKey = await context.secrets.get(SECRET_KEY);
+  if (session !== currentSession) return;
 
   const controller = new AbortController();
   activeRequestController = controller;
@@ -304,6 +308,7 @@ async function revealNextHint(context) {
 }
 
 function clearSession() {
+  sessionGeneration += 1;
   if (!session) return;
   activeRequestController?.abort();
   activeRequestController = undefined;
@@ -322,28 +327,29 @@ async function reviewAttempt(context) {
     vscode.window.showInformationMessage("Start a new question to begin another coaching session.");
     return;
   }
+  const currentSession = session;
 
   const reasoning = await vscode.window.showInputBox({
     title: "What did you try?",
     prompt: "Describe your change or what you expected to happen.",
     ignoreFocusOut: true
   });
-  if (!reasoning?.trim()) return;
+  if (!reasoning?.trim() || session !== currentSession) return;
 
   if (!vscode.workspace.isTrusted) {
-    vscode.window.showInformationMessage(`Restricted Mode: your typed attempt will be sent to ${session.provider.label}; workspace files will not be read.`);
+    vscode.window.showInformationMessage(`Restricted Mode: your typed attempt will be sent to ${currentSession.provider.label}; workspace files will not be read.`);
     const attempt = {
-      afterHint: session.hints.length,
+      afterHint: currentSession.hints.length,
       reasoning: reasoning.trim(),
       activePath: "",
       activeLine: 1,
       activeText: "",
       relatedFiles: []
     };
-    const previousAttempt = session.attempts.findIndex((item) => item.afterHint === attempt.afterHint);
-    if (previousAttempt === -1) session.attempts.push(attempt);
-    else session.attempts[previousAttempt] = attempt;
-    session.restrictedMode = true;
+    const previousAttempt = currentSession.attempts.findIndex((item) => item.afterHint === attempt.afterHint);
+    if (previousAttempt === -1) currentSession.attempts.push(attempt);
+    else currentSession.attempts[previousAttempt] = attempt;
+    currentSession.restrictedMode = true;
     await generateHint(context, true);
     return;
   }
@@ -356,26 +362,27 @@ async function reviewAttempt(context) {
     ? (editor.selection.isEmpty ? editor.document.getText() : editor.document.getText(editor.selection)).slice(0, 12_000)
     : "";
   const relatedFiles = await collectRelatedFiles(reasoning, activeText, activePath);
-  const chosen = await confirmContext(activePath, activeText, relatedFiles, session.provider.label);
-  if (!chosen) return;
+  if (session !== currentSession) return;
+  const chosen = await confirmContext(activePath, activeText, relatedFiles, currentSession.provider.label);
+  if (!chosen || session !== currentSession) return;
 
   const attempt = {
-    afterHint: session.hints.length,
+    afterHint: currentSession.hints.length,
     reasoning: reasoning.trim(),
     activePath: chosen.includeActive ? activePath : "",
     activeLine: chosen.includeActive ? activeLine : 1,
     activeText: chosen.includeActive ? activeText : "",
     relatedFiles: chosen.relatedFiles
   };
-  const previousAttempt = session.attempts.findIndex((item) => item.afterHint === attempt.afterHint);
-  if (previousAttempt === -1) session.attempts.push(attempt);
-  else session.attempts[previousAttempt] = attempt;
+  const previousAttempt = currentSession.attempts.findIndex((item) => item.afterHint === attempt.afterHint);
+  if (previousAttempt === -1) currentSession.attempts.push(attempt);
+  else currentSession.attempts[previousAttempt] = attempt;
 
-  session.sources.push(
+  currentSession.sources.push(
     ...(chosen.includeActive && activeUri ? [{ label: `${vscode.workspace.asRelativePath(activeUri)}:${activeLine}`, uri: activeUri, line: activeLine, reason: "Active editor content" }] : []),
     ...chosen.relatedFiles.map((file) => ({ label: `${file.path}:${file.line}`, uri: file.uri, line: file.line, reason: `Shared terms: ${file.matchedTerms.join(", ")}` }))
   );
-  session.restrictedMode = false;
+  currentSession.restrictedMode = false;
   await generateHint(context, true);
 }
 
@@ -388,13 +395,14 @@ async function checkUnderstanding(context) {
     vscode.window.showInformationMessage("Ask for a hint before checking your understanding.");
     return;
   }
+  const currentSession = session;
   const explanation = await vscode.window.showInputBox({
     title: "Explain the idea in your own words",
     prompt: "A short explanation is enough. The coach will respond with feedback, not a grade.",
     ignoreFocusOut: true
   });
-  if (!explanation?.trim()) return;
-  session.pendingReflection = explanation.trim();
+  if (!explanation?.trim() || session !== currentSession) return;
+  currentSession.pendingReflection = explanation.trim();
   await generateHint(context, true, true);
 }
 
