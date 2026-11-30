@@ -1,0 +1,39 @@
+# Phase 1: Current Results and Decisions
+
+**Status:** Partial completion  
+**Last updated:** 2026-11-30
+
+## What was completed
+
+- Drafted product requirements, architecture, and a rolling roadmap.
+- Reviewed official extension surfaces for VS Code, Antigravity, JetBrains, and Zed.
+- Built a small read-only prototype on the VS Code Extension API.
+- Defined a context confirmation step, API-key storage in editor secret storage, and no automatic edits or command execution.
+
+## What was skipped
+
+At the user's direction, no participant interviews, screen observations, or comprehension checks were conducted. No user behavior, demand, or learning impact is claimed here.
+
+## Working decisions
+
+1. **First audience (provisional):** self-taught beginners building a JavaScript or TypeScript project in a VS Code API-compatible editor.
+2. **First workflow (provisional):** ask for help using current editor context; receive a first hint, then reveal more specific help when requested.
+3. **First host:** VS Code Extension API. This creates a candidate path for compatible editor forks.
+4. **Cross-IDE approach:** keep coaching logic separate from IDE APIs and add native adapters where the VS Code package cannot run.
+5. **Provider:** initial prototype uses a configurable OpenAI-compatible chat-completions endpoint and user-supplied model/key.
+
+## Compatibility finding
+
+“All agent IDEs” cannot currently be treated as one package target. Official platform documentation describes distinct extension routes: VS Code's Extension API, JetBrains' IntelliJ Platform plugin SDK, and Zed's extension model. Antigravity lists integrations across multiple IDEs, but that does not guarantee that a third-party VS Code extension installs in each host. ACP connects compatible editors and agents; it does not supply a general-purpose extension UI or editor plugin API.
+
+## Remaining unknowns
+
+- Whether the chosen user group has a frequent, painful problem.
+- Whether project-specific examples improve understanding versus a normal AI chat.
+- Which VS Code-derived hosts run the prototype correctly.
+- Which non-VS-Code adapter should be next.
+- Whether users prefer a configurable provider or a managed model service.
+
+## Next development milestone
+
+The prototype is ready for local use with a configured endpoint and model. Human research remains skipped unless the user later asks to resume it.

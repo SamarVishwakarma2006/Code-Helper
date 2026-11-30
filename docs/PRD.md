@@ -29,7 +29,7 @@ The product hypothesis is that users will learn and retain more when help is con
 - Instructors or mentors who want learners to receive contextual, scaffolded help.
 - Developers learning an unfamiliar codebase or language who want to understand its existing patterns.
 
-The first release should focus on an individual learner working in a local project. Classroom administration and team analytics are out of scope until validated.
+**Provisional first audience:** self-taught beginners building a JavaScript or TypeScript project in a VS Code API-compatible editor. This is a working choice for the prototype, not a research finding; interviews were skipped at the user's direction. Classroom administration and team analytics are out of scope.
 
 ## 4. Product principles
 
@@ -135,3 +135,5 @@ Phase 1 is complete when the team has:
 - Tested a clickable or functional coaching flow with graduated hints and project examples.
 - Gathered evidence that users can explain or reuse what they learned, and identified the largest failure mode.
 - Updated this PRD and the roadmap with validated scope, success thresholds, and next-phase priorities.
+
+**Current status:** A read-only technical prototype has been started. Interviews, observation, comprehension checks, and user validation have not been completed, so audience choice and learning impact remain unvalidated. See [Phase 1 results](PHASE-1-RESULTS.md).

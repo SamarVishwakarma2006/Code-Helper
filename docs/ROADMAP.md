@@ -24,6 +24,16 @@ Build a coding coach that helps users understand and solve programming tasks the
 - Test whether retrieved examples are relevant and whether users can explain or reuse the suggested concept afterward.
 - Review privacy expectations, context visibility, and acceptable history behavior.
 
+### Progress
+
+- [x] Draft PRD, architecture, roadmap, research guide, and recruitment guide.
+- [x] Select a provisional target user and workflow for a technical prototype.
+- [x] Review official host extension surfaces and record a multi-adapter compatibility approach.
+- [x] Build a read-only VS Code API prototype with visible context confirmation and hint progression.
+- [x] Record the basic privacy boundaries in the PRD and implementation.
+- [ ] Conduct interviews and observe real coding sessions (skipped at the user's direction; no user evidence collected).
+- [ ] Test whether hints and retrieved examples improve understanding (requires user sessions; unvalidated).
+
 ### Exit criteria
 
 - One primary user and high-frequency problem are selected based on observed behavior.
@@ -76,3 +86,4 @@ Use evidence from real use to decide whether to remain an individual learning ex
 ## Change log
 
 - **2026-11-30:** Initial roadmap drafted. Phase 2 onward remains provisional pending Phase 1 results.
+- **2026-11-30:** Added current technical progress. Human research and learning validation remain open.

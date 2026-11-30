@@ -113,6 +113,20 @@ Define a capability matrix rather than assume “VS Code-based” means fully co
 
 Prioritize hosts where one adapter/package can serve users without code forks. Build a separate adapter only when a host has meaningful user demand and a stable integration surface.
 
+### Initial compatibility assessment
+
+| Host family | Integration route | Current decision |
+|---|---|---|
+| VS Code | VS Code Extension API | First prototype host. |
+| VS Code-derived agent editors | Install the VS Code package where the host supports the required API; validate per host. | Candidate, not a guarantee. |
+| JetBrains IDEs | Native IntelliJ Platform plugin. | Separate adapter required. |
+| Zed | Native Zed extension surface. | Separate adapter required; its extension model and UI capabilities differ. |
+| Other editors | Native plugin API or a supported protocol, where it covers the required UX. | Evaluate individually. |
+
+Agent Client Protocol (ACP) standardizes communication between editor clients and coding agents. It does not, by itself, provide this product's coaching panel, user settings, source selection, or hint flow. It may help integrate an agent backend in compatible editors, but it is not the cross-IDE extension layer.
+
+The implementation therefore shares the coaching logic and keeps editor access in adapters. “All agent IDEs” remains a coverage goal, not a claim that one extension package installs everywhere.
+
 ## 9. Quality attributes
 
 - **Portability:** Core logic uses host-neutral types and contracts.
@@ -132,3 +146,19 @@ Prioritize hosts where one adapter/package can serve users without code forks. B
 - Whether a future mode may propose diffs or commands.
 
 These should be decided after Phase 1 evidence and a host compatibility spike, not assumed in advance.
+
+## 11. Current prototype mapping
+
+- `src/coach.js` contains host-neutral hint prompting, lexical file ranking, and the OpenAI-compatible request function.
+- `src/vscode.js` is the first host adapter. It gathers editor/workspace context, lets the user choose sources, uses IDE secret storage, and renders responses in an output channel.
+- `package.json` declares the VS Code commands and settings.
+
+This is a technical spike. The related-file ranker is intentionally simple, source references are text paths, and the experience has not been checked in other IDEs.
+
+## 12. Technical references
+
+- [VS Code Extension API](https://code.visualstudio.com/api/)
+- [Google Antigravity IDE extensions](https://antigravity.google/docs/ide/extensions/)
+- [IntelliJ Platform Plugin SDK](https://plugins.jetbrains.com/docs/intellij/developing-plugins.html)
+- [Zed extension development](https://zed.dev/docs/extensions/developing-extensions)
+- [Agent Client Protocol](https://github.com/agentclientprotocol/agent-client-protocol/)
