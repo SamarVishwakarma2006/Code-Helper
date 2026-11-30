@@ -629,9 +629,12 @@ function escapeHtml(value) {
 }
 
 function deactivate() {
+  sessionGeneration += 1;
   closeContextPicker();
+  cancelActiveRequest();
   session = undefined;
   panel?.dispose();
+  panel = undefined;
 }
 
 module.exports = { activate, deactivate };
