@@ -13,6 +13,7 @@
     "onCommand:codeLearningCoach.nextHint",
     "onCommand:codeLearningCoach.reviewAttempt",
     "onCommand:codeLearningCoach.clearSession",
+    "onCommand:codeLearningCoach.copyHostInfo",
     "onCommand:codeLearningCoach.checkProvider",
     "onCommand:codeLearningCoach.setApiKey",
     "onCommand:codeLearningCoach.clearApiKey"
@@ -23,6 +24,7 @@
       { "command": "codeLearningCoach.nextHint", "title": "Learning Coach: Reveal the Next Hint" },
       { "command": "codeLearningCoach.reviewAttempt", "title": "Learning Coach: Review My Attempt" },
       { "command": "codeLearningCoach.clearSession", "title": "Learning Coach: Clear Current Session" },
+      { "command": "codeLearningCoach.copyHostInfo", "title": "Learning Coach: Copy Host Compatibility Report" },
       { "command": "codeLearningCoach.checkProvider", "title": "Learning Coach: Check Model Connection" },
       { "command": "codeLearningCoach.setApiKey", "title": "Learning Coach: Set Model API Key" },
       { "command": "codeLearningCoach.clearApiKey", "title": "Learning Coach: Clear Model API Key" }

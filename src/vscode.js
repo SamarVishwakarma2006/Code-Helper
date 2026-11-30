@@ -29,11 +29,36 @@ function activate(context) {
       vscode.window.showInformationMessage("Model API key cleared.");
     }),
     vscode.commands.registerCommand("codeLearningCoach.clearSession", () => clearSession()),
+    vscode.commands.registerCommand("codeLearningCoach.copyHostInfo", () => copyHostInfo(context)),
     vscode.commands.registerCommand("codeLearningCoach.checkProvider", () => checkProvider(context)),
     vscode.commands.registerCommand("codeLearningCoach.ask", () => askForHint(context)),
     vscode.commands.registerCommand("codeLearningCoach.nextHint", () => revealNextHint(context)),
     vscode.commands.registerCommand("codeLearningCoach.reviewAttempt", () => reviewAttempt(context))
   );
+}
+
+async function copyHostInfo(context) {
+  const report = {
+    editor: vscode.env.appName,
+    editorVersion: vscode.version,
+    ui: vscode.env.uiKind === vscode.UIKind.Web ? "web" : "desktop",
+    extensionHost: vscode.env.appHost,
+    capabilities: {
+      webviewPanel: typeof vscode.window.createWebviewPanel === "function",
+      workspaceFileRead: typeof vscode.workspace.fs?.readFile === "function",
+      workspaceFileSearch: typeof vscode.workspace.findFiles === "function",
+      secureSecretStorage: typeof context.secrets?.store === "function" && typeof context.secrets?.get === "function",
+      fetch: typeof globalThis.fetch === "function"
+    }
+  };
+  const choice = await vscode.window.showInformationMessage(
+    `${report.editor} ${report.editorVersion} · ${report.ui} extension host`,
+    "Copy compatibility report"
+  );
+  if (choice === "Copy compatibility report") {
+    await vscode.env.clipboard.writeText(JSON.stringify(report, null, 2));
+    vscode.window.showInformationMessage("Compatibility report copied. It contains no project information and was not uploaded.");
+  }
 }
 
 async function checkProvider(context) {

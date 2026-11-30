@@ -28,6 +28,7 @@ The model endpoint must support the OpenAI chat-completions request and response
 - `Learning Coach: Reveal the Next Hint`
 - `Learning Coach: Review My Attempt`
 - `Learning Coach: Clear Current Session`
+- `Learning Coach: Copy Host Compatibility Report`
 - `Learning Coach: Check Model Connection`
 - `Learning Coach: Set Model API Key`
 - `Learning Coach: Clear Model API Key`

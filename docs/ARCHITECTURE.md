@@ -127,6 +127,8 @@ Agent Client Protocol (ACP) standardizes communication between editor clients an
 
 The implementation therefore shares the coaching logic and keeps editor access in adapters. “All agent IDEs” remains a coverage goal, not a claim that one extension package installs everywhere.
 
+The `Copy Host Compatibility Report` command records the editor name/version and booleans for the APIs this adapter needs. It contains no workspace details, is copied only on request, and is never uploaded.
+
 ## 9. Quality attributes
 
 - **Portability:** Core logic uses host-neutral types and contracts.
