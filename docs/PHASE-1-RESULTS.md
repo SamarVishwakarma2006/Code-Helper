@@ -13,6 +13,7 @@
 - Learners can describe an attempt after a hint; the next response includes that reasoning and the newly selected editor context.
 - Added an opt-in host compatibility report to collect API support details without workspace information or telemetry.
 - Added local VSIX packaging for the Cursor compatibility check; no VSIX has been installed in Cursor yet.
+- Added a GitHub Actions workflow that checks JavaScript syntax, packages the VSIX, and retains the build artifact for 14 days.
 - Defined a context confirmation step, API-key storage in editor secret storage, and no automatic edits or command execution.
 
 ## What was skipped

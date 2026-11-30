@@ -23,6 +23,8 @@ See [the architecture and compatibility notes](docs/ARCHITECTURE.md) and [curren
 
 To create a local installable package, run `npm run package:vsix`. In a VS Code-compatible editor, use **Extensions: Install from VSIX...** and select the generated `.vsix` file. Cursor documents manual VSIX installation; runtime compatibility still needs verification.
 
+GitHub Actions also builds the VSIX on pushes and pull requests and keeps the workflow artifact for 14 days.
+
 The model endpoint must support the OpenAI chat-completions request and response shape. The extension sends the chosen context only after you select it in the editor. The API key is stored through VS Code secret storage.
 
 ## Commands
