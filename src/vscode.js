@@ -68,7 +68,11 @@ async function checkProvider(context) {
   if (!provider) return;
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 20_000);
+  let timedOut = false;
+  const timeout = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, 20_000);
   await vscode.window.withProgress({
     location: vscode.ProgressLocation.Notification,
     title: "Checking model connection…",
@@ -88,8 +92,12 @@ async function checkProvider(context) {
       });
       vscode.window.showInformationMessage(`Connection to ${provider.label} works. No project files were sent.`);
     } catch (error) {
-      const message = error.name === "AbortError" ? "Connection check timed out or was cancelled." : error.message;
-      vscode.window.showErrorMessage(message);
+      if (error.name === "AbortError") {
+        if (timedOut) vscode.window.showErrorMessage("Connection check timed out.");
+        else vscode.window.showInformationMessage("Connection check cancelled.");
+      } else {
+        vscode.window.showErrorMessage(error.message);
+      }
     } finally {
       cancel.dispose();
       clearTimeout(timeout);
@@ -249,7 +257,11 @@ async function generateHint(context, isNext, isReflection = false) {
 
   const controller = new AbortController();
   activeRequestController = controller;
-  const timeout = setTimeout(() => controller.abort(), 60_000);
+  let timedOut = false;
+  const timeout = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, 60_000);
   await vscode.window.withProgress({
     location: vscode.ProgressLocation.Notification,
     title: isReflection ? "Checking your explanation…" : isNext ? "Preparing the next hint…" : "Thinking through a hint…",
@@ -287,8 +299,12 @@ async function generateHint(context, isNext, isReflection = false) {
       showSession(context);
     } catch (error) {
       if (session !== currentSession) return;
-      const message = error.name === "AbortError" ? "Request cancelled or timed out." : error.message;
-      vscode.window.showErrorMessage(message);
+      if (error.name === "AbortError") {
+        if (timedOut) vscode.window.showErrorMessage("The coaching request timed out.");
+        else vscode.window.showInformationMessage("The coaching request was cancelled.");
+      } else {
+        vscode.window.showErrorMessage(error.message);
+      }
     } finally {
       cancel.dispose();
       clearTimeout(timeout);
