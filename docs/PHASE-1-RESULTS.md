@@ -10,6 +10,7 @@
 - Built a small read-only prototype on the VS Code Extension API.
 - Added a dedicated coaching panel with hint progression and buttons to open the context files sent to the model.
 - Related project examples now include a matching-line excerpt and open at that line in the editor.
+- Learners can describe an attempt after a hint; the next response includes that reasoning and the newly selected editor context.
 - Defined a context confirmation step, API-key storage in editor secret storage, and no automatic edits or command execution.
 
 ## What was skipped

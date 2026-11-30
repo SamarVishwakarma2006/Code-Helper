@@ -29,7 +29,8 @@ function activate(context) {
     }),
     vscode.commands.registerCommand("codeLearningCoach.checkProvider", () => checkProvider(context)),
     vscode.commands.registerCommand("codeLearningCoach.ask", () => askForHint(context)),
-    vscode.commands.registerCommand("codeLearningCoach.nextHint", () => revealNextHint(context))
+    vscode.commands.registerCommand("codeLearningCoach.nextHint", () => revealNextHint(context)),
+    vscode.commands.registerCommand("codeLearningCoach.reviewAttempt", () => reviewAttempt(context))
   );
 }
 
@@ -97,6 +98,7 @@ async function askForHint(context) {
     activeLine: chosen.includeActive ? activeLine : 1,
     activeText: chosen.includeActive ? activeText : "",
     relatedFiles: chosen.relatedFiles,
+    attempts: [],
     sources: [
       ...(chosen.includeActive && activeUri ? [{ label: `${vscode.workspace.asRelativePath(activeUri)}:${activeLine}`, uri: activeUri, line: activeLine }] : []),
       ...chosen.relatedFiles.map((file) => ({ label: `${file.path}:${file.line}`, uri: file.uri, line: file.line }))
@@ -215,6 +217,53 @@ async function revealNextHint(context) {
   await generateHint(context, true);
 }
 
+async function reviewAttempt(context) {
+  if (!session?.hints.length) {
+    vscode.window.showInformationMessage("Ask for a hint before sharing your attempt.");
+    return;
+  }
+  if (session.hints.length >= 3) {
+    vscode.window.showInformationMessage("Start a new question to begin another coaching session.");
+    return;
+  }
+
+  const reasoning = await vscode.window.showInputBox({
+    title: "What did you try?",
+    prompt: "Describe your change or what you expected to happen.",
+    ignoreFocusOut: true
+  });
+  if (!reasoning?.trim()) return;
+
+  const editor = vscode.window.activeTextEditor;
+  const activePath = editor?.document.uri.fsPath || "";
+  const activeUri = editor?.document.uri;
+  const activeLine = editor && !editor.selection.isEmpty ? editor.selection.start.line + 1 : 1;
+  const activeText = editor
+    ? (editor.selection.isEmpty ? editor.document.getText() : editor.document.getText(editor.selection)).slice(0, 12_000)
+    : "";
+  const relatedFiles = await collectRelatedFiles(reasoning, activeText, activePath);
+  const chosen = await confirmContext(activePath, activeText, relatedFiles);
+  if (!chosen) return;
+
+  const attempt = {
+    afterHint: session.hints.length,
+    reasoning: reasoning.trim(),
+    activePath: chosen.includeActive ? activePath : "",
+    activeLine: chosen.includeActive ? activeLine : 1,
+    activeText: chosen.includeActive ? activeText : "",
+    relatedFiles: chosen.relatedFiles
+  };
+  const previousAttempt = session.attempts.findIndex((item) => item.afterHint === attempt.afterHint);
+  if (previousAttempt === -1) session.attempts.push(attempt);
+  else session.attempts[previousAttempt] = attempt;
+
+  session.sources.push(
+    ...(chosen.includeActive && activeUri ? [{ label: `${vscode.workspace.asRelativePath(activeUri)}:${activeLine}`, uri: activeUri, line: activeLine }] : []),
+    ...chosen.relatedFiles.map((file) => ({ label: `${file.path}:${file.line}`, uri: file.uri, line: file.line }))
+  );
+  await generateHint(context, true);
+}
+
 function showSession(context) {
   if (!panel) {
     panel = vscode.window.createWebviewPanel(
@@ -226,6 +275,7 @@ function showSession(context) {
     panel.onDidDispose(() => { panel = undefined; });
     panel.webview.onDidReceiveMessage(async (message) => {
       if (message?.type === "nextHint") await revealNextHint(context);
+      if (message?.type === "reviewAttempt") await reviewAttempt(context);
       if (message?.type === "openSource" && Number.isInteger(message.index)) {
         await openSource(message.index);
       }
@@ -251,16 +301,20 @@ async function openSource(index) {
 
 function renderSession(current) {
   const nonce = crypto.randomBytes(16).toString("base64");
-  const hints = current.hints.map((hint, index) => `
+  const hints = current.hints.map((hint, index) => {
+    const attempt = current.attempts.find((item) => item.afterHint === index + 1);
+    return `
     <article class="hint"><h2>Hint ${index + 1}</h2><div class="text">${escapeHtml(hint)}</div></article>
-  `).join("");
+    ${attempt ? `<article class="attempt"><h2>Your attempt</h2><div class="text">${escapeHtml(attempt.reasoning)}</div></article>` : ""}
+    `;
+  }).join("");
   const sources = current.sources.length ? `
     <section><h2>Context sent</h2><ul>${current.sources.map((source, index) => `
       <li><button class="link" data-action="openSource" data-index="${index}">${escapeHtml(source.label)}</button></li>
     `).join("")}</ul></section>
   ` : "";
   const nextHint = current.hints.length < 3
-    ? '<button class="primary" data-action="nextHint">Reveal next hint</button>'
+    ? '<button class="primary" data-action="nextHint">Reveal next hint</button><button data-action="reviewAttempt">I tried it — review my attempt</button>'
     : '<p class="muted">You have reached the last hint. Start a new question to begin again.</p>';
 
   return `<!DOCTYPE html>
@@ -271,6 +325,7 @@ function renderSession(current) {
       body { padding: 16px; color: var(--vscode-foreground); font-family: var(--vscode-font-family); }
       h1 { font-size: 1.2rem; } h2 { font-size: 1rem; }
       .hint { border-left: 2px solid var(--vscode-focusBorder); padding: 4px 12px; margin: 18px 0; }
+      .attempt { border-left: 2px solid var(--vscode-textLink-foreground); padding: 4px 12px; margin: 18px 0; }
       .text { white-space: pre-wrap; line-height: 1.5; }
       button { font: inherit; cursor: pointer; }
       .primary { padding: 6px 12px; color: var(--vscode-button-foreground); background: var(--vscode-button-background); border: 0; }
@@ -288,6 +343,7 @@ function renderSession(current) {
           const button = event.target.closest('[data-action]');
           if (!button) return;
           if (button.dataset.action === 'nextHint') vscode.postMessage({ type: 'nextHint' });
+          if (button.dataset.action === 'reviewAttempt') vscode.postMessage({ type: 'reviewAttempt' });
           if (button.dataset.action === 'openSource') vscode.postMessage({ type: 'openSource', index: Number(button.dataset.index) });
         });
       </script>

@@ -52,12 +52,15 @@ function rankRelatedFiles(question, activeText, files, limit) {
     .slice(0, limit);
 }
 
-function buildMessages({ question, activePath, activeLine, activeText, relatedFiles, previousHints }) {
-  const context = [
+function formatContext({ activePath, activeLine, activeText, relatedFiles }) {
+  return [
     `Current file: ${activePath ? `${activePath}:${activeLine}` : "none"}`,
     activeText ? `Current code:\n${activeText}` : "No active code was included.",
     ...relatedFiles.map((file) => `Related project file: ${file.path}:${file.line}\n${file.text}`)
   ].join("\n\n");
+}
+
+function buildMessages({ question, activePath, activeLine, activeText, relatedFiles, previousHints, attempts = [] }) {
   const hintLevel = previousHints.length + 1;
   const instruction = hintLevel === 1
     ? "Give only one short Socratic hint or question. Do not write the solution or code. Point to a relevant existing project example if provided."
@@ -65,17 +68,28 @@ function buildMessages({ question, activePath, activeLine, activeText, relatedFi
       ? "Give a more specific conceptual hint and connect it to the user's project if useful. Still do not provide the finished code."
       : "Give a concrete sequence of reasoning steps or pseudocode. Explain the underlying concept, but do not produce a complete implementation or patch.";
 
-  return [
+  const messages = [
     {
       role: "system",
       content: `You are a patient programming coach. The user wants to solve the problem and write the code themselves. ${instruction} Be concise, accurate, and explicit when the provided context is insufficient. Cite file paths when referring to project code. Never claim you edited files or ran commands.`
     },
-    ...previousHints.map((hint) => ({ role: "assistant", content: hint })),
     {
       role: "user",
-      content: `Question: ${question}\n\nProject context (provided after user confirmation):\n${context}`
+      content: `Question: ${question}\n\nProject context (provided after user confirmation):\n${formatContext({ activePath, activeLine, activeText, relatedFiles })}`
     }
   ];
+
+  for (let index = 0; index < previousHints.length; index += 1) {
+    messages.push({ role: "assistant", content: previousHints[index] });
+    const attempt = attempts.find((item) => item.afterHint === index + 1);
+    messages.push({
+      role: "user",
+      content: attempt
+        ? `What I tried after hint ${attempt.afterHint}: ${attempt.reasoning}\n\nUpdated project context:\n${formatContext(attempt)}`
+        : "Give me the next, more specific hint. Keep guiding me instead of writing the solution."
+    });
+  }
+  return messages;
 }
 
 async function requestHint({ endpoint, model, apiKey, messages, signal }) {
