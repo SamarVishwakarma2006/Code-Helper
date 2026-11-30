@@ -112,7 +112,7 @@ function buildReflectionMessages({ question, hints, explanation }) {
   ];
 }
 
-async function requestHint({ endpoint, model, apiKey, messages, signal }) {
+function validateEndpoint(endpoint) {
   let url;
   try {
     url = new URL(endpoint);
@@ -123,7 +123,12 @@ async function requestHint({ endpoint, model, apiKey, messages, signal }) {
   if (url.protocol !== "https:" && !localHttp) {
     throw new Error("Use HTTPS for remote model endpoints. HTTP is allowed only for localhost.");
   }
+  if (url.username || url.password) throw new Error("Do not put credentials in the model endpoint URL; use the API key setting.");
+  return url;
+}
 
+async function requestHint({ endpoint, model, apiKey, messages, signal }) {
+  validateEndpoint(endpoint);
   const response = await fetch(endpoint, {
     method: "POST",
     headers: {
@@ -145,4 +150,4 @@ async function requestHint({ endpoint, model, apiKey, messages, signal }) {
   return answer.trim();
 }
 
-module.exports = { buildMessages, buildReflectionMessages, rankRelatedFiles, requestHint };
+module.exports = { buildMessages, buildReflectionMessages, rankRelatedFiles, requestHint, validateEndpoint };

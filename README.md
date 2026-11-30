@@ -18,14 +18,14 @@ See [the architecture and compatibility notes](docs/ARCHITECTURE.md) and [curren
 3. In the development host, set `codeLearningCoach.model` in User Settings to a model name accepted by your endpoint. The endpoint defaults to the OpenAI-compatible chat-completions URL and can be changed in User Settings. Workspace settings cannot replace the configured provider.
 4. Run **Learning Coach: Set Model API Key** from the Command Palette. For a local endpoint that requires no key, skip this step.
 5. Run **Learning Coach: Check Model Connection** to check the endpoint without sending project files.
-6. Open a code file, then run **Learning Coach: Ask for a Hint**. Select which code context to send before the request is made.
+6. Open a code file, then run **Learning Coach: Ask for a Hint**. The extension shows the model and endpoint host before sending; select which code context to include.
 7. Read the hint in the Learning Coach panel, open a cited project file from that panel, reveal another hint, review your attempt, check your understanding, or start another question from the panel.
 
 To create a local installable package, run `npm run package:vsix`. In a VS Code-compatible editor, use **Extensions: Install from VSIX...** and select the generated `.vsix` file. Cursor documents manual VSIX installation; runtime compatibility still needs verification.
 
 GitHub Actions also builds the VSIX on pushes and pull requests and keeps the workflow artifact for 14 days.
 
-The model endpoint must support the OpenAI chat-completions request and response shape. The extension sends the chosen context only after you select it in the editor. The API key is stored through VS Code secret storage.
+The model endpoint must support the OpenAI chat-completions request and response shape. Remote endpoints must use HTTPS; HTTP is accepted only for localhost. The extension shows the model and endpoint host before sending context, then keeps that provider fixed for the session. The API key is stored through VS Code secret storage.
 
 In an untrusted workspace, the coach does not read project files. It can send only the question or attempt description you typed, and shows a Restricted Mode notice.
 

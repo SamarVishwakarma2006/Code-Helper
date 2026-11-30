@@ -1,6 +1,6 @@
 const vscode = require("vscode");
 const crypto = require("crypto");
-const { buildMessages, buildReflectionMessages, rankRelatedFiles, requestHint } = require("./coach");
+const { buildMessages, buildReflectionMessages, rankRelatedFiles, requestHint, validateEndpoint } = require("./coach");
 
 const SECRET_KEY = "codeLearningCoach.apiKey";
 const CODE_GLOB = "**/*.{js,jsx,ts,tsx,mjs,cjs,py,java,go,rs,cs,cpp,c,h,html,css}";
@@ -63,13 +63,8 @@ async function copyHostInfo(context) {
 }
 
 async function checkProvider(context) {
-  const config = vscode.workspace.getConfiguration("codeLearningCoach");
-  const endpoint = config.get("endpoint", "").trim();
-  const model = config.get("model", "").trim();
-  if (!endpoint || !model) {
-    vscode.window.showErrorMessage("Set the model endpoint and model name in Settings first.");
-    return;
-  }
+  const provider = getProviderSettings();
+  if (!provider) return;
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 20_000);
@@ -81,8 +76,8 @@ async function checkProvider(context) {
     const cancel = token.onCancellationRequested(() => controller.abort());
     try {
       await requestHint({
-        endpoint,
-        model,
+        endpoint: provider.endpoint,
+        model: provider.model,
         apiKey: await context.secrets.get(SECRET_KEY),
         messages: [
           { role: "system", content: "Reply with the single word OK." },
@@ -90,7 +85,7 @@ async function checkProvider(context) {
         ],
         signal: controller.signal
       });
-      vscode.window.showInformationMessage("Model connection works. No project files were sent.");
+      vscode.window.showInformationMessage(`Connection to ${provider.label} works. No project files were sent.`);
     } catch (error) {
       const message = error.name === "AbortError" ? "Connection check timed out or was cancelled." : error.message;
       vscode.window.showErrorMessage(message);
@@ -101,6 +96,23 @@ async function checkProvider(context) {
   });
 }
 
+function getProviderSettings() {
+  const config = vscode.workspace.getConfiguration("codeLearningCoach");
+  const endpoint = config.get("endpoint", "").trim();
+  const model = config.get("model", "").trim();
+  if (!endpoint || !model) {
+    vscode.window.showErrorMessage("Set the model endpoint and model name in User Settings first.");
+    return undefined;
+  }
+  try {
+    const url = validateEndpoint(endpoint);
+    return { endpoint, model, label: `${model} at ${url.host}` };
+  } catch (error) {
+    vscode.window.showErrorMessage(error.message);
+    return undefined;
+  }
+}
+
 async function askForHint(context) {
   const question = await vscode.window.showInputBox({
     title: "What are you working on?",
@@ -108,11 +120,14 @@ async function askForHint(context) {
     ignoreFocusOut: true
   });
   if (!question?.trim()) return;
+  const provider = getProviderSettings();
+  if (!provider) return;
 
   if (!vscode.workspace.isTrusted) {
-    vscode.window.showInformationMessage("Restricted Mode: the coach will send your question only and will not read workspace files.");
+    vscode.window.showInformationMessage(`Restricted Mode: your question will be sent to ${provider.label}; workspace files will not be read.`);
     session = {
       question,
+      provider,
       activePath: "",
       activeLine: 1,
       activeText: "",
@@ -135,11 +150,12 @@ async function askForHint(context) {
     ? (editor.selection.isEmpty ? editor.document.getText() : editor.document.getText(editor.selection)).slice(0, 12_000)
     : "";
   const relatedFiles = await collectRelatedFiles(question, activeText, activePath);
-  const chosen = await confirmContext(activePath, activeText, relatedFiles);
+  const chosen = await confirmContext(activePath, activeText, relatedFiles, provider.label);
   if (!chosen) return;
 
   session = {
     question,
+    provider,
     activePath: chosen.includeActive ? activePath : "",
     activeLine: chosen.includeActive ? activeLine : 1,
     activeText: chosen.includeActive ? activeText : "",
@@ -176,7 +192,7 @@ async function collectRelatedFiles(question, activeText, activePath) {
   return rankRelatedFiles(question, activeText, files, maxFiles);
 }
 
-async function confirmContext(activePath, activeText, relatedFiles) {
+async function confirmContext(activePath, activeText, relatedFiles, providerLabel) {
   const items = [];
   if (activeText) {
     items.push({
@@ -196,7 +212,7 @@ async function confirmContext(activePath, activeText, relatedFiles) {
 
   if (!items.length) {
     const answer = await vscode.window.showWarningMessage(
-      "No code context was found. Send only your question to the configured model?",
+      `No code context was found. Send only your question to ${providerLabel}?`,
       { modal: true },
       "Send question"
     );
@@ -206,7 +222,7 @@ async function confirmContext(activePath, activeText, relatedFiles) {
   const selected = await vscode.window.showQuickPick(items, {
     canPickMany: true,
     title: "Choose code to include in your request",
-    placeHolder: "Selected files and excerpts will be sent to your configured model"
+    placeHolder: `Selected files and excerpts will be sent to ${providerLabel}`
   });
   if (!selected) return null;
   return {
@@ -222,14 +238,8 @@ async function generateHint(context, isNext, isReflection = false) {
     return;
   }
   const currentSession = session;
-  const config = vscode.workspace.getConfiguration("codeLearningCoach");
-  const endpoint = config.get("endpoint", "").trim();
-  const model = config.get("model", "").trim();
+  const { endpoint, model } = currentSession.provider;
   const apiKey = await context.secrets.get(SECRET_KEY);
-  if (!endpoint || !model) {
-    vscode.window.showErrorMessage("Set the model endpoint and model name in Settings before asking for a hint.");
-    return;
-  }
 
   const controller = new AbortController();
   activeRequestController = controller;
@@ -321,7 +331,7 @@ async function reviewAttempt(context) {
   if (!reasoning?.trim()) return;
 
   if (!vscode.workspace.isTrusted) {
-    vscode.window.showInformationMessage("Restricted Mode: the coach will send your typed attempt only and will not read workspace files.");
+    vscode.window.showInformationMessage(`Restricted Mode: your typed attempt will be sent to ${session.provider.label}; workspace files will not be read.`);
     const attempt = {
       afterHint: session.hints.length,
       reasoning: reasoning.trim(),
@@ -346,7 +356,7 @@ async function reviewAttempt(context) {
     ? (editor.selection.isEmpty ? editor.document.getText() : editor.document.getText(editor.selection)).slice(0, 12_000)
     : "";
   const relatedFiles = await collectRelatedFiles(reasoning, activeText, activePath);
-  const chosen = await confirmContext(activePath, activeText, relatedFiles);
+  const chosen = await confirmContext(activePath, activeText, relatedFiles, session.provider.label);
   if (!chosen) return;
 
   const attempt = {
@@ -365,6 +375,7 @@ async function reviewAttempt(context) {
     ...(chosen.includeActive && activeUri ? [{ label: `${vscode.workspace.asRelativePath(activeUri)}:${activeLine}`, uri: activeUri, line: activeLine, reason: "Active editor content" }] : []),
     ...chosen.relatedFiles.map((file) => ({ label: `${file.path}:${file.line}`, uri: file.uri, line: file.line, reason: `Shared terms: ${file.matchedTerms.join(", ")}` }))
   );
+  session.restrictedMode = false;
   await generateHint(context, true);
 }
 
@@ -447,6 +458,7 @@ function renderSession(current) {
   const trustNotice = current.restrictedMode
     ? '<p class="muted">Restricted Mode: workspace files were not read or sent.</p>'
     : "";
+  const providerNotice = `<p class="muted">Model destination for this session: ${escapeHtml(current.provider.label)}</p>`;
 
   return `<!DOCTYPE html>
   <html lang="en"><head><meta charset="UTF-8">
@@ -466,6 +478,7 @@ function renderSession(current) {
     </style></head>
     <body>
       <h1>${escapeHtml(current.question)}</h1>
+      ${providerNotice}
       ${trustNotice}
       ${hints || '<p class="muted">Preparing your first hint…</p>'}
       ${sources}
