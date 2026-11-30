@@ -127,6 +127,7 @@ async function askForHint(context) {
 
   if (!vscode.workspace.isTrusted) {
     vscode.window.showInformationMessage(`Restricted Mode: your question will be sent to ${provider.label}; workspace files will not be read.`);
+    cancelActiveRequest();
     session = {
       question,
       provider,
@@ -156,6 +157,7 @@ async function askForHint(context) {
   const chosen = await confirmContext(activePath, activeText, relatedFiles, provider.label);
   if (!chosen || generation !== sessionGeneration) return;
 
+  cancelActiveRequest();
   session = {
     question,
     provider,
@@ -310,12 +312,16 @@ async function revealNextHint(context) {
 function clearSession() {
   sessionGeneration += 1;
   if (!session) return;
-  activeRequestController?.abort();
-  activeRequestController = undefined;
+  cancelActiveRequest();
   session = undefined;
   panel?.dispose();
   panel = undefined;
   vscode.window.showInformationMessage("The coaching session was cleared from memory.");
+}
+
+function cancelActiveRequest() {
+  activeRequestController?.abort();
+  activeRequestController = undefined;
 }
 
 async function reviewAttempt(context) {
