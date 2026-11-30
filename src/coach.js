@@ -1,0 +1,77 @@
+const STOP_WORDS = new Set([
+  "about", "after", "again", "also", "and", "are", "because", "before", "been", "being",
+  "but", "can", "could", "does", "doing", "for", "from", "have", "help", "how", "into",
+  "its", "just", "make", "more", "need", "not", "our", "should", "some", "that", "the",
+  "their", "them", "then", "there", "these", "they", "this", "those", "was", "what", "when",
+  "where", "which", "while", "with", "would", "you", "your"
+]);
+
+function terms(text) {
+  return new Set((text.match(/[A-Za-z_$][\w$]{2,}/g) || [])
+    .map((term) => term.toLowerCase())
+    .filter((term) => !STOP_WORDS.has(term)));
+}
+
+function rankRelatedFiles(question, activeText, files, limit) {
+  const keywords = terms(`${question} ${activeText}`);
+  return files
+    .map((file) => {
+      const fileTerms = terms(`${file.path} ${file.text}`);
+      let score = 0;
+      for (const keyword of keywords) if (fileTerms.has(keyword)) score += 1;
+      return { ...file, score };
+    })
+    .filter((file) => file.score > 0)
+    .sort((a, b) => b.score - a.score || a.path.localeCompare(b.path))
+    .slice(0, limit);
+}
+
+function buildMessages({ question, activePath, activeText, relatedFiles, previousHints }) {
+  const context = [
+    `Current file: ${activePath || "none"}`,
+    activeText ? `Current code:\n${activeText}` : "No active code was included.",
+    ...relatedFiles.map((file) => `Related project file: ${file.path}\n${file.text}`)
+  ].join("\n\n");
+  const hintLevel = previousHints.length + 1;
+  const instruction = hintLevel === 1
+    ? "Give only one short Socratic hint or question. Do not write the solution or code. Point to a relevant existing project example if provided."
+    : hintLevel === 2
+      ? "Give a more specific conceptual hint and connect it to the user's project if useful. Still do not provide the finished code."
+      : "Give a concrete sequence of reasoning steps or pseudocode. Explain the underlying concept, but do not produce a complete implementation or patch.";
+
+  return [
+    {
+      role: "system",
+      content: `You are a patient programming coach. The user wants to solve the problem and write the code themselves. ${instruction} Be concise, accurate, and explicit when the provided context is insufficient. Cite file paths when referring to project code. Never claim you edited files or ran commands.`
+    },
+    ...previousHints.map((hint) => ({ role: "assistant", content: hint })),
+    {
+      role: "user",
+      content: `Question: ${question}\n\nProject context (provided after user confirmation):\n${context}`
+    }
+  ];
+}
+
+async function requestHint({ endpoint, model, apiKey, messages, signal }) {
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {})
+    },
+    body: JSON.stringify({ model, messages, temperature: 0.3 }),
+    signal
+  });
+  if (!response.ok) {
+    const detail = (await response.text()).slice(0, 500);
+    throw new Error(`Model request failed (${response.status}): ${detail}`);
+  }
+  const payload = await response.json();
+  const answer = payload.choices?.[0]?.message?.content;
+  if (typeof answer !== "string" || !answer.trim()) {
+    throw new Error("The configured endpoint returned no assistant message.");
+  }
+  return answer.trim();
+}
+
+module.exports = { buildMessages, rankRelatedFiles, requestHint };
