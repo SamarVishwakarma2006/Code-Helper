@@ -19,6 +19,7 @@
 - Declared limited Workspace Trust support: Restricted Mode allows question-only coaching and avoids reading project files.
 - Scoped endpoint and model settings to user settings so a repository cannot override the provider destination.
 - Show the model and endpoint host before sending context, validate remote HTTPS endpoints, keep the provider selected at session start for follow-up requests, and reject redirects to other destinations.
+- Added a shared prompt boundary that treats project files and learner explanations as data, not instructions that can override the coaching rules.
 - Added local VSIX packaging for the Cursor compatibility check; no VSIX has been installed in Cursor yet.
 - Added a GitHub Actions workflow that checks JavaScript syntax, packages the VSIX, and retains the build artifact for 14 days.
 - Defined a context confirmation step, API-key storage in editor secret storage, and no automatic edits or command execution.
