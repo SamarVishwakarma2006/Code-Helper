@@ -9,6 +9,7 @@
 - Reviewed official extension surfaces for VS Code, Antigravity, JetBrains, and Zed.
 - Built a small read-only prototype on the VS Code Extension API.
 - Added a dedicated coaching panel with hint progression and buttons to open the context files sent to the model.
+- Related project examples now include a matching-line excerpt and open at that line in the editor.
 - Defined a context confirmation step, API-key storage in editor secret storage, and no automatic edits or command execution.
 
 ## What was skipped

@@ -29,7 +29,7 @@ Build a coding coach that helps users understand and solve programming tasks the
 - [x] Draft PRD, architecture, roadmap, research guide, and recruitment guide.
 - [x] Select a provisional target user and workflow for a technical prototype.
 - [x] Review official host extension surfaces and record a multi-adapter compatibility approach.
-- [x] Build a read-only VS Code API prototype with visible context confirmation, a coaching panel, and hint progression.
+- [x] Build a read-only VS Code API prototype with visible context confirmation, a coaching panel, hint progression, and openable source locations.
 - [x] Record the basic privacy boundaries in the PRD and implementation.
 - [ ] Conduct interviews and observe real coding sessions (skipped at the user's direction; no user evidence collected).
 - [ ] Test whether hints and retrieved examples improve understanding (requires user sessions; unvalidated).

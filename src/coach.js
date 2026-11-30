@@ -13,24 +13,50 @@ function terms(text) {
 }
 
 function rankRelatedFiles(question, activeText, files, limit) {
-  const keywords = terms(`${question} ${activeText}`);
+  const questionTerms = terms(question);
+  const activeTerms = terms(activeText);
+  const keywords = new Map();
+  for (const term of questionTerms) keywords.set(term, 3);
+  for (const term of activeTerms) keywords.set(term, Math.max(keywords.get(term) || 0, 1));
+
   return files
     .map((file) => {
       const fileTerms = terms(`${file.path} ${file.text}`);
       let score = 0;
-      for (const keyword of keywords) if (fileTerms.has(keyword)) score += 1;
-      return { ...file, score };
+      for (const [keyword, weight] of keywords) if (fileTerms.has(keyword)) score += weight;
+      if (!score) return { ...file, score: 0 };
+
+      const lines = file.text.split(/\r?\n/);
+      let bestLine = 0;
+      let bestLineScore = 0;
+      for (let index = 0; index < lines.length; index += 1) {
+        const lineTerms = terms(lines[index]);
+        let lineScore = 0;
+        for (const [keyword, weight] of keywords) if (lineTerms.has(keyword)) lineScore += weight;
+        if (lineScore > bestLineScore) {
+          bestLine = index;
+          bestLineScore = lineScore;
+        }
+      }
+      const firstLine = Math.max(0, bestLine - 2);
+      const lastLine = Math.min(lines.length, bestLine + 3);
+      return {
+        ...file,
+        text: lines.slice(firstLine, lastLine).join("\n"),
+        line: bestLine + 1,
+        score: score + bestLineScore
+      };
     })
     .filter((file) => file.score > 0)
     .sort((a, b) => b.score - a.score || a.path.localeCompare(b.path))
     .slice(0, limit);
 }
 
-function buildMessages({ question, activePath, activeText, relatedFiles, previousHints }) {
+function buildMessages({ question, activePath, activeLine, activeText, relatedFiles, previousHints }) {
   const context = [
-    `Current file: ${activePath || "none"}`,
+    `Current file: ${activePath ? `${activePath}:${activeLine}` : "none"}`,
     activeText ? `Current code:\n${activeText}` : "No active code was included.",
-    ...relatedFiles.map((file) => `Related project file: ${file.path}\n${file.text}`)
+    ...relatedFiles.map((file) => `Related project file: ${file.path}:${file.line}\n${file.text}`)
   ].join("\n\n");
   const hintLevel = previousHints.length + 1;
   const instruction = hintLevel === 1

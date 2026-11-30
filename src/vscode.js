@@ -83,6 +83,7 @@ async function askForHint(context) {
   const editor = vscode.window.activeTextEditor;
   const activePath = editor?.document.uri.fsPath || "";
   const activeUri = editor?.document.uri;
+  const activeLine = editor && !editor.selection.isEmpty ? editor.selection.start.line + 1 : 1;
   const activeText = editor
     ? (editor.selection.isEmpty ? editor.document.getText() : editor.document.getText(editor.selection)).slice(0, 12_000)
     : "";
@@ -93,11 +94,12 @@ async function askForHint(context) {
   session = {
     question,
     activePath: chosen.includeActive ? activePath : "",
+    activeLine: chosen.includeActive ? activeLine : 1,
     activeText: chosen.includeActive ? activeText : "",
     relatedFiles: chosen.relatedFiles,
     sources: [
-      ...(chosen.includeActive && activeUri ? [{ label: vscode.workspace.asRelativePath(activeUri), uri: activeUri }] : []),
-      ...chosen.relatedFiles.map((file) => ({ label: file.path, uri: file.uri }))
+      ...(chosen.includeActive && activeUri ? [{ label: `${vscode.workspace.asRelativePath(activeUri)}:${activeLine}`, uri: activeUri, line: activeLine }] : []),
+      ...chosen.relatedFiles.map((file) => ({ label: `${file.path}:${file.line}`, uri: file.uri, line: file.line }))
     ],
     hints: []
   };
@@ -238,7 +240,10 @@ async function openSource(index) {
   if (!source) return;
   try {
     const document = await vscode.workspace.openTextDocument(source.uri);
-    await vscode.window.showTextDocument(document, { viewColumn: vscode.ViewColumn.One, preserveFocus: true });
+    const editor = await vscode.window.showTextDocument(document, { viewColumn: vscode.ViewColumn.One, preserveFocus: true });
+    const line = Math.min(Math.max(0, source.line - 1), document.lineCount - 1);
+    const position = new vscode.Position(line, 0);
+    editor.revealRange(new vscode.Range(position, position), vscode.TextEditorRevealType.InCenter);
   } catch (error) {
     vscode.window.showErrorMessage(`Could not open ${source.label}: ${error.message}`);
   }
