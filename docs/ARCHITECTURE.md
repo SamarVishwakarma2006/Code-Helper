@@ -94,6 +94,7 @@ These are conceptual boundaries, not a commitment to a serialization format or p
 
 - Never read the whole workspace silently.
 - Never send content before a user action.
+- In Restricted Mode, do not read or send workspace files; question-only coaching remains available.
 - Do not include secrets or environment files in context retrieval by default; keep an explicit exclusion mechanism.
 - Keep provider credentials in host secure storage when available.
 - Avoid logging prompts, code snippets, secrets, or responses to diagnostic telemetry.

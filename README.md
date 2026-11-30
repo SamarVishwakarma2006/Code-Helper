@@ -27,6 +27,8 @@ GitHub Actions also builds the VSIX on pushes and pull requests and keeps the wo
 
 The model endpoint must support the OpenAI chat-completions request and response shape. The extension sends the chosen context only after you select it in the editor. The API key is stored through VS Code secret storage.
 
+In an untrusted workspace, the coach does not read project files. It can send only the question or attempt description you typed, and shows a Restricted Mode notice.
+
 ## Commands
 
 - `Learning Coach: Ask for a Hint`

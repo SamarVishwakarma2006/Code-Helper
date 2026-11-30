@@ -108,6 +108,23 @@ async function askForHint(context) {
   });
   if (!question?.trim()) return;
 
+  if (!vscode.workspace.isTrusted) {
+    vscode.window.showInformationMessage("Restricted Mode: the coach will send your question only and will not read workspace files.");
+    session = {
+      question,
+      activePath: "",
+      activeLine: 1,
+      activeText: "",
+      relatedFiles: [],
+      attempts: [],
+      sources: [],
+      hints: [],
+      restrictedMode: true
+    };
+    await generateHint(context, false);
+    return;
+  }
+
   const editor = vscode.window.activeTextEditor;
   const activePath = editor?.document.uri.fsPath || "";
   const activeUri = editor?.document.uri;
@@ -126,6 +143,7 @@ async function askForHint(context) {
     activeText: chosen.includeActive ? activeText : "",
     relatedFiles: chosen.relatedFiles,
     attempts: [],
+    restrictedMode: false,
     sources: [
       ...(chosen.includeActive && activeUri ? [{ label: `${vscode.workspace.asRelativePath(activeUri)}:${activeLine}`, uri: activeUri, line: activeLine }] : []),
       ...chosen.relatedFiles.map((file) => ({ label: `${file.path}:${file.line}`, uri: file.uri, line: file.line }))
@@ -281,6 +299,24 @@ async function reviewAttempt(context) {
   });
   if (!reasoning?.trim()) return;
 
+  if (!vscode.workspace.isTrusted) {
+    vscode.window.showInformationMessage("Restricted Mode: the coach will send your typed attempt only and will not read workspace files.");
+    const attempt = {
+      afterHint: session.hints.length,
+      reasoning: reasoning.trim(),
+      activePath: "",
+      activeLine: 1,
+      activeText: "",
+      relatedFiles: []
+    };
+    const previousAttempt = session.attempts.findIndex((item) => item.afterHint === attempt.afterHint);
+    if (previousAttempt === -1) session.attempts.push(attempt);
+    else session.attempts[previousAttempt] = attempt;
+    session.restrictedMode = true;
+    await generateHint(context, true);
+    return;
+  }
+
   const editor = vscode.window.activeTextEditor;
   const activePath = editor?.document.uri.fsPath || "";
   const activeUri = editor?.document.uri;
@@ -365,6 +401,9 @@ function renderSession(current) {
   const nextHint = current.hints.length < 3
     ? '<button class="primary" data-action="nextHint">Reveal next hint</button><button data-action="reviewAttempt">I tried it — review my attempt</button>'
     : '<p class="muted">You have reached the last hint. Start a new question to begin again.</p>';
+  const trustNotice = current.restrictedMode
+    ? '<p class="muted">Restricted Mode: workspace files were not read or sent.</p>'
+    : "";
 
   return `<!DOCTYPE html>
   <html lang="en"><head><meta charset="UTF-8">
@@ -383,6 +422,7 @@ function renderSession(current) {
     </style></head>
     <body>
       <h1>${escapeHtml(current.question)}</h1>
+      ${trustNotice}
       ${hints || '<p class="muted">Preparing your first hint…</p>'}
       ${sources}
       ${nextHint}

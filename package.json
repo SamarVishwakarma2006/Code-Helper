@@ -17,6 +17,12 @@
     "Other"
   ],
   "main": "./src/vscode.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In Restricted Mode, the coach sends only your typed question and attempt; it does not read or send workspace files."
+    }
+  },
   "activationEvents": [
     "onCommand:codeLearningCoach.ask",
     "onCommand:codeLearningCoach.nextHint",
