@@ -173,8 +173,8 @@ async function askForHint(context) {
     reflections: [],
     restrictedMode: false,
     sources: [
-      ...(chosen.includeActive && activeUri ? [{ label: `${vscode.workspace.asRelativePath(activeUri)}:${activeLine}`, uri: activeUri, line: activeLine, reason: "Active editor content" }] : []),
-      ...chosen.relatedFiles.map((file) => ({ label: `${file.path}:${file.line}`, uri: file.uri, line: file.line, reason: `Shared terms: ${file.matchedTerms.join(", ")}` }))
+      ...(chosen.includeActive && activeUri ? [{ label: `${vscode.workspace.asRelativePath(activeUri)}:${activeLine}`, uri: activeUri, line: activeLine, text: activeText, reason: "Active editor content" }] : []),
+      ...chosen.relatedFiles.map((file) => ({ label: `${file.path}:${file.line}`, uri: file.uri, line: file.line, text: file.text, reason: `Shared terms: ${file.matchedTerms.join(", ")}` }))
     ],
     hints: []
   };
@@ -449,8 +449,8 @@ async function reviewAttempt(context) {
   else currentSession.attempts[previousAttempt] = attempt;
 
   currentSession.sources.push(
-    ...(chosen.includeActive && activeUri ? [{ label: `${vscode.workspace.asRelativePath(activeUri)}:${activeLine}`, uri: activeUri, line: activeLine, reason: "Active editor content" }] : []),
-    ...chosen.relatedFiles.map((file) => ({ label: `${file.path}:${file.line}`, uri: file.uri, line: file.line, reason: `Shared terms: ${file.matchedTerms.join(", ")}` }))
+    ...(chosen.includeActive && activeUri ? [{ label: `${vscode.workspace.asRelativePath(activeUri)}:${activeLine}`, uri: activeUri, line: activeLine, text: activeText, reason: "Active editor content" }] : []),
+    ...chosen.relatedFiles.map((file) => ({ label: `${file.path}:${file.line}`, uri: file.uri, line: file.line, text: file.text, reason: `Shared terms: ${file.matchedTerms.join(", ")}` }))
   );
   currentSession.restrictedMode = false;
   await generateHint(context, true);
@@ -567,8 +567,8 @@ function renderSession(current) {
     `;
   }).join("");
   const sources = current.sources.length ? `
-    <section><h2>Context sent</h2><ul>${current.sources.map((source, index) => `
-      <li><button class="link" data-action="openSource" data-index="${index}">${escapeHtml(source.label)}</button><div class="muted">${escapeHtml(source.reason || "")}</div></li>
+    <section><h2>Context sent</h2><p class="muted">These are the exact code excerpts included in your coaching requests.</p><ul>${current.sources.map((source, index) => `
+      <li><details><summary>${escapeHtml(source.label)}</summary><div class="muted">${escapeHtml(source.reason || "")}</div><pre class="context">${escapeHtml(source.text || "")}</pre><button class="link" data-action="openSource" data-index="${index}">Open source file</button></details></li>
     `).join("")}</ul></section>
   ` : "";
   const nextHint = current.hints.length < 3
@@ -590,6 +590,7 @@ function renderSession(current) {
       .attempt { border-left: 2px solid var(--vscode-textLink-foreground); padding: 4px 12px; margin: 18px 0; }
       .reflection { border-left: 2px solid var(--vscode-charts-green); padding: 4px 12px; margin: 18px 0; }
       .text { white-space: pre-wrap; line-height: 1.5; }
+      pre.context { max-height: 360px; overflow: auto; padding: 10px; background: var(--vscode-textCodeBlock-background); white-space: pre-wrap; }
       button { font: inherit; cursor: pointer; }
       .primary { padding: 6px 12px; color: var(--vscode-button-foreground); background: var(--vscode-button-background); border: 0; }
       .link { padding: 0; border: 0; color: var(--vscode-textLink-foreground); background: transparent; text-decoration: underline; }
