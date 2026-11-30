@@ -53,6 +53,17 @@ function buildMessages({ question, activePath, activeText, relatedFiles, previou
 }
 
 async function requestHint({ endpoint, model, apiKey, messages, signal }) {
+  let url;
+  try {
+    url = new URL(endpoint);
+  } catch {
+    throw new Error("The model endpoint must be a valid HTTPS URL or a local HTTP URL.");
+  }
+  const localHttp = url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  if (url.protocol !== "https:" && !localHttp) {
+    throw new Error("Use HTTPS for remote model endpoints. HTTP is allowed only for localhost.");
+  }
+
   const response = await fetch(endpoint, {
     method: "POST",
     headers: {

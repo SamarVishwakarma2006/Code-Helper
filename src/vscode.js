@@ -28,9 +28,49 @@ function activate(context) {
       await context.secrets.delete(SECRET_KEY);
       vscode.window.showInformationMessage("Model API key cleared.");
     }),
+    vscode.commands.registerCommand("codeLearningCoach.checkProvider", () => checkProvider(context)),
     vscode.commands.registerCommand("codeLearningCoach.ask", () => askForHint(context, output)),
     vscode.commands.registerCommand("codeLearningCoach.nextHint", () => revealNextHint(context, output))
   );
+}
+
+async function checkProvider(context) {
+  const config = vscode.workspace.getConfiguration("codeLearningCoach");
+  const endpoint = config.get("endpoint", "").trim();
+  const model = config.get("model", "").trim();
+  if (!endpoint || !model) {
+    vscode.window.showErrorMessage("Set the model endpoint and model name in Settings first.");
+    return;
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20_000);
+  await vscode.window.withProgress({
+    location: vscode.ProgressLocation.Notification,
+    title: "Checking model connection…",
+    cancellable: true
+  }, async (_progress, token) => {
+    const cancel = token.onCancellationRequested(() => controller.abort());
+    try {
+      await requestHint({
+        endpoint,
+        model,
+        apiKey: await context.secrets.get(SECRET_KEY),
+        messages: [
+          { role: "system", content: "Reply with the single word OK." },
+          { role: "user", content: "Check connection." }
+        ],
+        signal: controller.signal
+      });
+      vscode.window.showInformationMessage("Model connection works. No project files were sent.");
+    } catch (error) {
+      const message = error.name === "AbortError" ? "Connection check timed out or was cancelled." : error.message;
+      vscode.window.showErrorMessage(message);
+    } finally {
+      cancel.dispose();
+      clearTimeout(timeout);
+    }
+  });
 }
 
 async function askForHint(context, output) {
