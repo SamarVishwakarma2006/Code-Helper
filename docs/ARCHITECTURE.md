@@ -118,7 +118,8 @@ Prioritize hosts where one adapter/package can serve users without code forks. B
 | Host family | Integration route | Current decision |
 |---|---|---|
 | VS Code | VS Code Extension API | First prototype host. |
-| VS Code-derived agent editors | Install the VS Code package where the host supports the required API; validate per host. | Candidate, not a guarantee. |
+| Cursor | VS Code extension APIs; third-party extensions are distributed through Open VSX. | First external host candidate. Verify package installation and required API behavior before claiming support. |
+| Antigravity IDE | Google documents its own IDE integrations; third-party extension compatibility needs separate confirmation. | Candidate, not verified. |
 | JetBrains IDEs | Native IntelliJ Platform plugin. | Separate adapter required. |
 | Zed | Native Zed extension surface. | Separate adapter required; its extension model and UI capabilities differ. |
 | Other editors | Native plugin API or a supported protocol, where it covers the required UX. | Evaluate individually. |
@@ -128,6 +129,10 @@ Agent Client Protocol (ACP) standardizes communication between editor clients an
 The implementation therefore shares the coaching logic and keeps editor access in adapters. “All agent IDEs” remains a coverage goal, not a claim that one extension package installs everywhere.
 
 The `Copy Host Compatibility Report` command records the editor name/version and booleans for the APIs this adapter needs. It contains no workspace details, is copied only on request, and is never uploaded.
+
+Cursor is the first external host candidate because its documentation says it uses Open VSX for third-party extensions and supports many, but not all, VS Code extensions. Antigravity's published integration list describes Google's own integrations and is not treated as proof that this third-party extension works there.
+
+The repository can produce a local VSIX with the official `@vscode/vsce` packager. Cursor documents installing local VSIX files, so the first host check can use the package directly without publishing to a marketplace. This verifies installation/runtime only when actually run in Cursor.
 
 ## 9. Quality attributes
 
@@ -164,3 +169,4 @@ This is a technical spike. The related-file ranker is intentionally simple; the 
 - [IntelliJ Platform Plugin SDK](https://plugins.jetbrains.com/docs/intellij/developing-plugins.html)
 - [Zed extension development](https://zed.dev/docs/extensions/developing-extensions)
 - [Agent Client Protocol](https://github.com/agentclientprotocol/agent-client-protocol/)
+- [Cursor extension support](https://prod.cursor.com/help/customization/extensions)

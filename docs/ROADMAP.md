@@ -67,7 +67,7 @@ Choose work based on MVP evidence. Candidates include:
 
 ## Phase 4 — Expand IDE coverage (provisional)
 
-- Add host adapters based on validated demand and available extension APIs.
+- Verify the VS Code package in Cursor through its Open VSX distribution route, then add host adapters based on validated demand and available APIs.
 - Maintain a published compatibility/capability matrix and regression checks per host.
 - Reuse the coaching core; fork behavior only when a platform limitation requires it.
 - Reassess whether any host requires a native integration or a separate distribution package.

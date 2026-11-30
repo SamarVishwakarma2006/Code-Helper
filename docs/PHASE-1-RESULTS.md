@@ -12,6 +12,7 @@
 - Related project examples now include a matching-line excerpt and open at that line in the editor.
 - Learners can describe an attempt after a hint; the next response includes that reasoning and the newly selected editor context.
 - Added an opt-in host compatibility report to collect API support details without workspace information or telemetry.
+- Added local VSIX packaging for the Cursor compatibility check; no VSIX has been installed in Cursor yet.
 - Defined a context confirmation step, API-key storage in editor secret storage, and no automatic edits or command execution.
 
 ## What was skipped
@@ -25,6 +26,7 @@ At the user's direction, no participant interviews, screen observations, or comp
 3. **First host:** VS Code Extension API. This creates a candidate path for compatible editor forks.
 4. **Cross-IDE approach:** keep coaching logic separate from IDE APIs and add native adapters where the VS Code package cannot run.
 5. **Provider:** initial prototype uses a configurable OpenAI-compatible chat-completions endpoint and user-supplied model/key.
+6. **Next host candidate:** Cursor, through its Open VSX third-party extension route. Runtime and package compatibility are not yet verified.
 
 ## Compatibility finding
 

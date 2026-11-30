@@ -5,7 +5,8 @@ A read-only coding coach prototype. It gives the learner a graduated hint, can p
 ## Current support
 
 - **VS Code:** prototype targets the VS Code Extension API.
-- **VS Code-derived agent IDEs:** compatibility is not yet verified per host.
+- **Cursor:** first external compatibility candidate; package and runtime compatibility are not yet verified.
+- **Other VS Code-derived agent IDEs:** compatibility is not yet verified per host.
 - **JetBrains, Zed, and other IDEs:** require separate native adapters; not supported by this prototype yet.
 
 See [the architecture and compatibility notes](docs/ARCHITECTURE.md) and [current Phase 1 decisions](docs/PHASE-1-RESULTS.md).
@@ -19,6 +20,8 @@ See [the architecture and compatibility notes](docs/ARCHITECTURE.md) and [curren
 5. Run **Learning Coach: Check Model Connection** to check the endpoint without sending project files.
 6. Open a code file, then run **Learning Coach: Ask for a Hint**. Select which code context to send before the request is made.
 7. Read the hint in the Learning Coach panel, open a cited project file from that panel, reveal another hint, or select **I tried it — review my attempt** after editing.
+
+To create a local installable package, run `npm run package:vsix`. In a VS Code-compatible editor, use **Extensions: Install from VSIX...** and select the generated `.vsix` file. Cursor documents manual VSIX installation; runtime compatibility still needs verification.
 
 The model endpoint must support the OpenAI chat-completions request and response shape. The extension sends the chosen context only after you select it in the editor. The API key is stored through VS Code secret storage.
 
@@ -37,6 +40,13 @@ The model endpoint must support the OpenAI chat-completions request and response
 
 ```sh
 npm run check
+```
+
+## Package a local VSIX
+
+```sh
+npm install
+npm run package:vsix
 ```
 
 ## Known limits

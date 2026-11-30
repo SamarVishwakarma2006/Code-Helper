@@ -5,8 +5,17 @@
   "version": "0.1.0",
   "publisher": "local-development",
   "license": "UNLICENSED",
-  "engines": { "vscode": "^1.90.0" },
-  "categories": ["Education", "Other"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SamarVishwakarma2006/Code-Helper.git"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Education",
+    "Other"
+  ],
   "main": "./src/vscode.js",
   "activationEvents": [
     "onCommand:codeLearningCoach.ask",
@@ -20,14 +29,38 @@
   ],
   "contributes": {
     "commands": [
-      { "command": "codeLearningCoach.ask", "title": "Learning Coach: Ask for a Hint" },
-      { "command": "codeLearningCoach.nextHint", "title": "Learning Coach: Reveal the Next Hint" },
-      { "command": "codeLearningCoach.reviewAttempt", "title": "Learning Coach: Review My Attempt" },
-      { "command": "codeLearningCoach.clearSession", "title": "Learning Coach: Clear Current Session" },
-      { "command": "codeLearningCoach.copyHostInfo", "title": "Learning Coach: Copy Host Compatibility Report" },
-      { "command": "codeLearningCoach.checkProvider", "title": "Learning Coach: Check Model Connection" },
-      { "command": "codeLearningCoach.setApiKey", "title": "Learning Coach: Set Model API Key" },
-      { "command": "codeLearningCoach.clearApiKey", "title": "Learning Coach: Clear Model API Key" }
+      {
+        "command": "codeLearningCoach.ask",
+        "title": "Learning Coach: Ask for a Hint"
+      },
+      {
+        "command": "codeLearningCoach.nextHint",
+        "title": "Learning Coach: Reveal the Next Hint"
+      },
+      {
+        "command": "codeLearningCoach.reviewAttempt",
+        "title": "Learning Coach: Review My Attempt"
+      },
+      {
+        "command": "codeLearningCoach.clearSession",
+        "title": "Learning Coach: Clear Current Session"
+      },
+      {
+        "command": "codeLearningCoach.copyHostInfo",
+        "title": "Learning Coach: Copy Host Compatibility Report"
+      },
+      {
+        "command": "codeLearningCoach.checkProvider",
+        "title": "Learning Coach: Check Model Connection"
+      },
+      {
+        "command": "codeLearningCoach.setApiKey",
+        "title": "Learning Coach: Set Model API Key"
+      },
+      {
+        "command": "codeLearningCoach.clearApiKey",
+        "title": "Learning Coach: Clear Model API Key"
+      }
     ],
     "configuration": {
       "title": "Code Learning Coach",
@@ -53,6 +86,16 @@
     }
   },
   "scripts": {
-    "check": "node --check src/vscode.js && node --check src/coach.js"
+    "check": "node --check src/vscode.js && node --check src/coach.js",
+    "package:vsix": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "4.1.1"
+  },
+  "overrides": {
+    "minimatch": "11.0.1"
+  },
+  "overrides": {
+    "minimatch": "11.0.1"
   }
 }
