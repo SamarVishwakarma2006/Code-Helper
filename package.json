@@ -1,0 +1,50 @@
+{
+  "name": "code-learning-coach",
+  "displayName": "Code Learning Coach",
+  "description": "A read-only coding coach that gives graduated hints using your project context.",
+  "version": "0.1.0",
+  "publisher": "local-development",
+  "license": "UNLICENSED",
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Education", "Other"],
+  "main": "./src/vscode.js",
+  "activationEvents": [
+    "onCommand:codeLearningCoach.ask",
+    "onCommand:codeLearningCoach.nextHint",
+    "onCommand:codeLearningCoach.setApiKey",
+    "onCommand:codeLearningCoach.clearApiKey"
+  ],
+  "contributes": {
+    "commands": [
+      { "command": "codeLearningCoach.ask", "title": "Learning Coach: Ask for a Hint" },
+      { "command": "codeLearningCoach.nextHint", "title": "Learning Coach: Reveal the Next Hint" },
+      { "command": "codeLearningCoach.setApiKey", "title": "Learning Coach: Set Model API Key" },
+      { "command": "codeLearningCoach.clearApiKey", "title": "Learning Coach: Clear Model API Key" }
+    ],
+    "configuration": {
+      "title": "Code Learning Coach",
+      "properties": {
+        "codeLearningCoach.endpoint": {
+          "type": "string",
+          "default": "https://api.openai.com/v1/chat/completions",
+          "description": "OpenAI-compatible chat-completions endpoint."
+        },
+        "codeLearningCoach.model": {
+          "type": "string",
+          "default": "",
+          "description": "Model name accepted by the configured endpoint."
+        },
+        "codeLearningCoach.maxContextFiles": {
+          "type": "number",
+          "default": 3,
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Maximum related project files included after confirmation."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "check": "node --check src/vscode.js && node --check src/coach.js"
+  }
+}

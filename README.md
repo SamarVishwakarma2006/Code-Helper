@@ -1,0 +1,43 @@
+# Code Learning Coach
+
+A read-only coding coach prototype. It gives the learner a graduated hint, can point to similar code in the current project, and never edits files or runs commands.
+
+## Current support
+
+- **VS Code:** prototype targets the VS Code Extension API.
+- **VS Code-derived agent IDEs:** compatibility is not yet verified per host.
+- **JetBrains, Zed, and other IDEs:** require separate native adapters; not supported by this prototype yet.
+
+See [the architecture and compatibility notes](docs/ARCHITECTURE.md) and [current Phase 1 decisions](docs/PHASE-1-RESULTS.md).
+
+## Run locally
+
+1. Open this folder in VS Code.
+2. Press `F5` to launch an Extension Development Host.
+3. In the development host, open Settings and set `codeLearningCoach.model` to a model name accepted by your endpoint. The endpoint defaults to the OpenAI-compatible chat-completions URL and can be changed with `codeLearningCoach.endpoint`.
+4. Run **Learning Coach: Set Model API Key** from the Command Palette. For a local endpoint that requires no key, skip this step.
+5. Open a code file, then run **Learning Coach: Ask for a Hint**. Select which code context to send before the request is made.
+6. Run **Learning Coach: Reveal the Next Hint** when you want more specific guidance.
+
+The model endpoint must support the OpenAI chat-completions request and response shape. The extension sends the chosen context only after you select it in the editor. The API key is stored through VS Code secret storage.
+
+## Commands
+
+- `Learning Coach: Ask for a Hint`
+- `Learning Coach: Reveal the Next Hint`
+- `Learning Coach: Set Model API Key`
+- `Learning Coach: Clear Model API Key`
+
+## Check JavaScript syntax
+
+```sh
+npm run check
+```
+
+## Known limits
+
+- No interviews or learning-outcome evaluation have been conducted; see [Phase 1 results](docs/PHASE-1-RESULTS.md).
+- Related code examples use simple lexical matching and may be irrelevant. Check selected files before sending them.
+- Hint quality depends on the configured model and endpoint.
+- Session hints are held in memory and reset when the extension host reloads.
+- This is a local development prototype, not a published extension. The publisher and marketplace setup remain unconfigured.
