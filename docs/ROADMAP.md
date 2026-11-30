@@ -29,7 +29,7 @@ Build a coding coach that helps users understand and solve programming tasks the
 - [x] Draft PRD, architecture, roadmap, research guide, and recruitment guide.
 - [x] Select a provisional target user and workflow for a technical prototype.
 - [x] Review official host extension surfaces and record a multi-adapter compatibility approach.
-- [x] Build a read-only VS Code API prototype with visible context confirmation, a coaching panel, hint progression, openable source locations, attempt-aware follow-up, and a new-question action.
+- [x] Build a read-only VS Code API prototype with visible context confirmation, a coaching panel, hint progression, openable source locations, attempt-aware follow-up, a self-explanation check, and a new-question action.
 - [x] Add a GitHub Actions build that publishes a downloadable VSIX artifact for each push or pull request.
 - [x] Record the basic privacy boundaries in the PRD and implementation.
 - [ ] Conduct interviews and observe real coding sessions (skipped at the user's direction; no user evidence collected).

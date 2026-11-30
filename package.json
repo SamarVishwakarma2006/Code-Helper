@@ -27,6 +27,7 @@
     "onCommand:codeLearningCoach.ask",
     "onCommand:codeLearningCoach.nextHint",
     "onCommand:codeLearningCoach.reviewAttempt",
+    "onCommand:codeLearningCoach.checkUnderstanding",
     "onCommand:codeLearningCoach.clearSession",
     "onCommand:codeLearningCoach.copyHostInfo",
     "onCommand:codeLearningCoach.checkProvider",
@@ -46,6 +47,10 @@
       {
         "command": "codeLearningCoach.reviewAttempt",
         "title": "Learning Coach: Review My Attempt"
+      },
+      {
+        "command": "codeLearningCoach.checkUnderstanding",
+        "title": "Learning Coach: Check My Understanding"
       },
       {
         "command": "codeLearningCoach.clearSession",

@@ -92,6 +92,19 @@ function buildMessages({ question, activePath, activeLine, activeText, relatedFi
   return messages;
 }
 
+function buildReflectionMessages({ question, hints, explanation }) {
+  return [
+    {
+      role: "system",
+      content: "You are a programming tutor checking a learner's explanation. Briefly identify what they understood correctly, gently correct any misconception with a clue or question, and ask one follow-up only if needed. Do not assign a score, write code, or reveal the full solution."
+    },
+    {
+      role: "user",
+      content: `Original task: ${question}\n\nHints already given:\n${hints.map((hint, index) => `Hint ${index + 1}: ${hint}`).join("\n")}\n\nMy explanation in my own words:\n${explanation}`
+    }
+  ];
+}
+
 async function requestHint({ endpoint, model, apiKey, messages, signal }) {
   let url;
   try {
@@ -125,4 +138,4 @@ async function requestHint({ endpoint, model, apiKey, messages, signal }) {
   return answer.trim();
 }
 
-module.exports = { buildMessages, rankRelatedFiles, requestHint };
+module.exports = { buildMessages, buildReflectionMessages, rankRelatedFiles, requestHint };

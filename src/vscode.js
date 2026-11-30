@@ -1,6 +1,6 @@
 const vscode = require("vscode");
 const crypto = require("crypto");
-const { buildMessages, rankRelatedFiles, requestHint } = require("./coach");
+const { buildMessages, buildReflectionMessages, rankRelatedFiles, requestHint } = require("./coach");
 
 const SECRET_KEY = "codeLearningCoach.apiKey";
 const CODE_GLOB = "**/*.{js,jsx,ts,tsx,mjs,cjs,py,java,go,rs,cs,cpp,c,h,html,css}";
@@ -33,7 +33,8 @@ function activate(context) {
     vscode.commands.registerCommand("codeLearningCoach.checkProvider", () => checkProvider(context)),
     vscode.commands.registerCommand("codeLearningCoach.ask", () => askForHint(context)),
     vscode.commands.registerCommand("codeLearningCoach.nextHint", () => revealNextHint(context)),
-    vscode.commands.registerCommand("codeLearningCoach.reviewAttempt", () => reviewAttempt(context))
+    vscode.commands.registerCommand("codeLearningCoach.reviewAttempt", () => reviewAttempt(context)),
+    vscode.commands.registerCommand("codeLearningCoach.checkUnderstanding", () => checkUnderstanding(context))
   );
 }
 
@@ -117,6 +118,7 @@ async function askForHint(context) {
       activeText: "",
       relatedFiles: [],
       attempts: [],
+      reflections: [],
       sources: [],
       hints: [],
       restrictedMode: true
@@ -143,6 +145,7 @@ async function askForHint(context) {
     activeText: chosen.includeActive ? activeText : "",
     relatedFiles: chosen.relatedFiles,
     attempts: [],
+    reflections: [],
     restrictedMode: false,
     sources: [
       ...(chosen.includeActive && activeUri ? [{ label: `${vscode.workspace.asRelativePath(activeUri)}:${activeLine}`, uri: activeUri, line: activeLine }] : []),
@@ -212,7 +215,7 @@ async function confirmContext(activePath, activeText, relatedFiles) {
   };
 }
 
-async function generateHint(context, isNext) {
+async function generateHint(context, isNext, isReflection = false) {
   if (!session) return;
   if (activeRequestController) {
     vscode.window.showInformationMessage("A coaching request is already in progress.");
@@ -233,7 +236,7 @@ async function generateHint(context, isNext) {
   const timeout = setTimeout(() => controller.abort(), 60_000);
   await vscode.window.withProgress({
     location: vscode.ProgressLocation.Notification,
-    title: isNext ? "Preparing the next hint…" : "Thinking through a hint…",
+    title: isReflection ? "Checking your explanation…" : isNext ? "Preparing the next hint…" : "Thinking through a hint…",
     cancellable: true
   }, async (_progress, token) => {
     const cancel = token.onCancellationRequested(() => controller.abort());
@@ -242,11 +245,29 @@ async function generateHint(context, isNext) {
         endpoint,
         model,
         apiKey,
-        messages: buildMessages({ ...currentSession, previousHints: currentSession.hints }),
+        messages: isReflection
+          ? buildReflectionMessages({
+            question: currentSession.question,
+            hints: currentSession.hints,
+            explanation: currentSession.pendingReflection
+          })
+          : buildMessages({ ...currentSession, previousHints: currentSession.hints }),
         signal: controller.signal
       });
       if (session !== currentSession) return;
-      currentSession.hints.push(answer);
+      if (isReflection) {
+        const reflection = {
+          afterHint: currentSession.hints.length,
+          explanation: currentSession.pendingReflection,
+          feedback: answer
+        };
+        const previousReflection = currentSession.reflections.findIndex((item) => item.afterHint === reflection.afterHint);
+        if (previousReflection === -1) currentSession.reflections.push(reflection);
+        else currentSession.reflections[previousReflection] = reflection;
+        currentSession.pendingReflection = undefined;
+      } else {
+        currentSession.hints.push(answer);
+      }
       showSession(context);
     } catch (error) {
       if (session !== currentSession) return;
@@ -347,6 +368,25 @@ async function reviewAttempt(context) {
   await generateHint(context, true);
 }
 
+async function checkUnderstanding(context) {
+  if (activeRequestController) {
+    vscode.window.showInformationMessage("Wait for the current coaching response to finish first.");
+    return;
+  }
+  if (!session?.hints.length) {
+    vscode.window.showInformationMessage("Ask for a hint before checking your understanding.");
+    return;
+  }
+  const explanation = await vscode.window.showInputBox({
+    title: "Explain the idea in your own words",
+    prompt: "A short explanation is enough. The coach will respond with feedback, not a grade.",
+    ignoreFocusOut: true
+  });
+  if (!explanation?.trim()) return;
+  session.pendingReflection = explanation.trim();
+  await generateHint(context, true, true);
+}
+
 function showSession(context) {
   if (!panel) {
     panel = vscode.window.createWebviewPanel(
@@ -360,6 +400,7 @@ function showSession(context) {
       if (message?.type === "newQuestion") await askForHint(context);
       if (message?.type === "nextHint") await revealNextHint(context);
       if (message?.type === "reviewAttempt") await reviewAttempt(context);
+      if (message?.type === "checkUnderstanding") await checkUnderstanding(context);
       if (message?.type === "clearSession") clearSession();
       if (message?.type === "openSource" && Number.isInteger(message.index)) {
         await openSource(message.index);
@@ -388,9 +429,11 @@ function renderSession(current) {
   const nonce = crypto.randomBytes(16).toString("base64");
   const hints = current.hints.map((hint, index) => {
     const attempt = current.attempts.find((item) => item.afterHint === index + 1);
+    const reflection = current.reflections.find((item) => item.afterHint === index + 1);
     return `
     <article class="hint"><h2>Hint ${index + 1}</h2><div class="text">${escapeHtml(hint)}</div></article>
     ${attempt ? `<article class="attempt"><h2>Your attempt</h2><div class="text">${escapeHtml(attempt.reasoning)}</div></article>` : ""}
+    ${reflection ? `<article class="reflection"><h2>Your explanation</h2><div class="text">${escapeHtml(reflection.explanation)}</div><h2>Coach feedback</h2><div class="text">${escapeHtml(reflection.feedback)}</div></article>` : ""}
     `;
   }).join("");
   const sources = current.sources.length ? `
@@ -414,6 +457,7 @@ function renderSession(current) {
       h1 { font-size: 1.2rem; } h2 { font-size: 1rem; }
       .hint { border-left: 2px solid var(--vscode-focusBorder); padding: 4px 12px; margin: 18px 0; }
       .attempt { border-left: 2px solid var(--vscode-textLink-foreground); padding: 4px 12px; margin: 18px 0; }
+      .reflection { border-left: 2px solid var(--vscode-charts-green); padding: 4px 12px; margin: 18px 0; }
       .text { white-space: pre-wrap; line-height: 1.5; }
       button { font: inherit; cursor: pointer; }
       .primary { padding: 6px 12px; color: var(--vscode-button-foreground); background: var(--vscode-button-background); border: 0; }
@@ -426,6 +470,7 @@ function renderSession(current) {
       ${hints || '<p class="muted">Preparing your first hint…</p>'}
       ${sources}
       ${nextHint}
+      ${current.hints.length ? '<p><button data-action="checkUnderstanding">Check my understanding</button></p>' : ""}
       <p><button data-action="newQuestion">Ask another question</button></p>
       <p><button data-action="clearSession">Clear this session</button></p>
       <script nonce="${nonce}">
@@ -436,6 +481,7 @@ function renderSession(current) {
           if (button.dataset.action === 'nextHint') vscode.postMessage({ type: 'nextHint' });
           if (button.dataset.action === 'newQuestion') vscode.postMessage({ type: 'newQuestion' });
           if (button.dataset.action === 'reviewAttempt') vscode.postMessage({ type: 'reviewAttempt' });
+          if (button.dataset.action === 'checkUnderstanding') vscode.postMessage({ type: 'checkUnderstanding' });
           if (button.dataset.action === 'clearSession') vscode.postMessage({ type: 'clearSession' });
           if (button.dataset.action === 'openSource') vscode.postMessage({ type: 'openSource', index: Number(button.dataset.index) });
         });

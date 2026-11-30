@@ -12,6 +12,7 @@
 - Related project examples now include a matching-line excerpt and open at that line in the editor.
 - Learners can describe an attempt after a hint; the next response includes that reasoning and the newly selected editor context.
 - Added an in-panel action to start another coaching question without returning to the Command Palette.
+- Added an optional self-explanation check that gives feedback without scoring or writing code.
 - Added an opt-in host compatibility report to collect API support details without workspace information or telemetry.
 - Declared limited Workspace Trust support: Restricted Mode allows question-only coaching and avoids reading project files.
 - Added local VSIX packaging for the Cursor compatibility check; no VSIX has been installed in Cursor yet.
