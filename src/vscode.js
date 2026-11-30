@@ -321,6 +321,7 @@ function showSession(context) {
     );
     panel.onDidDispose(() => { panel = undefined; });
     panel.webview.onDidReceiveMessage(async (message) => {
+      if (message?.type === "newQuestion") await askForHint(context);
       if (message?.type === "nextHint") await revealNextHint(context);
       if (message?.type === "reviewAttempt") await reviewAttempt(context);
       if (message?.type === "clearSession") clearSession();
@@ -385,6 +386,7 @@ function renderSession(current) {
       ${hints || '<p class="muted">Preparing your first hint…</p>'}
       ${sources}
       ${nextHint}
+      <p><button data-action="newQuestion">Ask another question</button></p>
       <p><button data-action="clearSession">Clear this session</button></p>
       <script nonce="${nonce}">
         const vscode = acquireVsCodeApi();
@@ -392,6 +394,7 @@ function renderSession(current) {
           const button = event.target.closest('[data-action]');
           if (!button) return;
           if (button.dataset.action === 'nextHint') vscode.postMessage({ type: 'nextHint' });
+          if (button.dataset.action === 'newQuestion') vscode.postMessage({ type: 'newQuestion' });
           if (button.dataset.action === 'reviewAttempt') vscode.postMessage({ type: 'reviewAttempt' });
           if (button.dataset.action === 'clearSession') vscode.postMessage({ type: 'clearSession' });
           if (button.dataset.action === 'openSource') vscode.postMessage({ type: 'openSource', index: Number(button.dataset.index) });

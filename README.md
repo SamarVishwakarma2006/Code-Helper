@@ -19,7 +19,7 @@ See [the architecture and compatibility notes](docs/ARCHITECTURE.md) and [curren
 4. Run **Learning Coach: Set Model API Key** from the Command Palette. For a local endpoint that requires no key, skip this step.
 5. Run **Learning Coach: Check Model Connection** to check the endpoint without sending project files.
 6. Open a code file, then run **Learning Coach: Ask for a Hint**. Select which code context to send before the request is made.
-7. Read the hint in the Learning Coach panel, open a cited project file from that panel, reveal another hint, or select **I tried it — review my attempt** after editing.
+7. Read the hint in the Learning Coach panel, open a cited project file from that panel, reveal another hint, select **I tried it — review my attempt** after editing, or start another question from the panel.
 
 To create a local installable package, run `npm run package:vsix`. In a VS Code-compatible editor, use **Extensions: Install from VSIX...** and select the generated `.vsix` file. Cursor documents manual VSIX installation; runtime compatibility still needs verification.
 

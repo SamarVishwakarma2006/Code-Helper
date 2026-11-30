@@ -11,6 +11,7 @@
 - Added a dedicated coaching panel with hint progression and buttons to open the context files sent to the model.
 - Related project examples now include a matching-line excerpt and open at that line in the editor.
 - Learners can describe an attempt after a hint; the next response includes that reasoning and the newly selected editor context.
+- Added an in-panel action to start another coaching question without returning to the Command Palette.
 - Added an opt-in host compatibility report to collect API support details without workspace information or telemetry.
 - Added local VSIX packaging for the Cursor compatibility check; no VSIX has been installed in Cursor yet.
 - Added a GitHub Actions workflow that checks JavaScript syntax, packages the VSIX, and retains the build artifact for 14 days.
