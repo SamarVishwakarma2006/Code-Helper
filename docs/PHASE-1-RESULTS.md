@@ -15,6 +15,7 @@
 - The confirmation panel now shows the question, earlier hints and attempts, and previously approved excerpts included in attempt reviews, matching the actual request payload.
 - Set concise response limits for each hint level and the optional self-explanation feedback.
 - Keep the coaching panel visible while a request is pending, provide a stop button, and offer a retry after failure or cancellation.
+- Added an editor context-menu action for asking about selected code.
 - The coaching panel now retains and displays those exact excerpt snapshots after a request, with an action to open each source file.
 - Restricted both webviews to inline content by disabling access to local resource roots.
 - Context selection and the coach panel show the shared terms that caused a project file to be suggested.

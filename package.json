@@ -73,6 +73,15 @@
         "title": "Learning Coach: Clear Model API Key"
       }
     ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "codeLearningCoach.ask",
+          "when": "editorTextFocus && editorHasSelection",
+          "group": "navigation"
+        }
+      ]
+    },
     "configuration": {
       "title": "Code Learning Coach",
       "properties": {
