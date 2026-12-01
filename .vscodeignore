@@ -2,6 +2,7 @@
 .github/**
 .gitignore
 .vscode/**
+**/.brud/**
 docs/**
 pilot-fixture/**
 node_modules/**

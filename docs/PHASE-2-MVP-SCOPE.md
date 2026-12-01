@@ -69,7 +69,7 @@ Before inviting pilot users:
 
 ## Initial implementation read-through (2026-12-01)
 
-- The manifest declares VS Code `^1.90.0`, the repository has an Extension Development Host launch configuration, and GitHub Actions packages a VSIX. The source-loaded extension was exercised in a live Extension Development Host; installing the packaged VSIX and checking the declared minimum editor version remain open.
+- The manifest declares VS Code `^1.90.0`, the repository has an Extension Development Host launch configuration, and GitHub Actions packages a VSIX. The source-loaded extension was exercised in a live Extension Development Host, and the packaged VSIX was installed in VS Code `1.146.0`; testing the declared minimum version remains open.
 - Local mock smoke tests exercised the question, context confirmation, first hint, retry, later-hint, attempt-review, and self-explanation paths. All model responses were canned, so response quality remains unvalidated.
 - A static source scan found no workspace write/delete, command execution, or telemetry calls. Workspace reads are initiated by a coaching request, and selected context is shown for confirmation before it is sent.
 - The read-through found that related excerpts were limited by line count but not character count. The ranker now caps each related excerpt at 4,000 characters and each shared-term explanation at 12 entries; both new questions and attempt reviews use this ranker.
@@ -84,7 +84,14 @@ Before inviting pilot users:
 - The self-explanation prompt accepted a synthetic explanation and rendered a separate, ungraded Coach feedback response. The reflection request contained the task, earlier hints, and explanation without a project-context block. The mock logged only request metadata, including that this was a reflection request.
 - The temporary endpoint and model settings were reset afterward. The mock server was stopped and its temporary script was removed.
 
-These smoke tests do not validate packaged VSIX installation, compatibility with every VS Code-compatible editor, real-provider behavior, response quality beyond canned fixtures, pilot usability, or learning impact.
+These smoke tests do not validate compatibility with every VS Code-compatible editor, real-provider behavior, response quality beyond canned fixtures, pilot usability, or learning impact.
+
+### Packaged VSIX install check (2026-12-01)
+
+- The first package included a generated `.brud/history/cleanup.json` file. Added `**/.brud/**` to `.vscodeignore` and rebuilt; the resulting VSIX contained the manifest, README, and extension source files, with no generated history or fixture files.
+- Installed `local-development.code-learning-coach@0.1.0` into the VS Code profile. The installed editor is `1.146.0`, which satisfies the declared `^1.90.0` engine range. The minimum `1.90.0` version was not tested.
+- Invoked `Learning Coach: Check Model Connection` from the regular VS Code window. The packaged extension activated and displayed its expected missing-endpoint/model settings message before making a provider request. No real-provider request was sent from the installed package; configured coaching flows were exercised in the Extension Development Host against a local mock.
+- `vsce package` warned that no LICENSE file is present. The manifest says `UNLICENSED`; decide the distribution license before publishing.
 
 ## Decisions to revisit after the pilot
 
