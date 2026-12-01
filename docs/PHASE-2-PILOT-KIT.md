@@ -6,6 +6,8 @@
 
 This kit prepares a short, task-based pilot without interviews. Use an isolated sample project rather than a participant's personal repository. The pilot is formative: it can expose confusing interactions and weak examples, but it cannot establish a causal learning benefit.
 
+The ready-to-open synthetic workspace is [pilot-fixture](../pilot-fixture/README.md). Give participants its task prompts one at a time; keep the facilitator notes below private.
+
 ## Before a session
 
 - Explain that participation is optional and the extension will not edit files or run commands.

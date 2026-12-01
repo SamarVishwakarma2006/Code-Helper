@@ -2,5 +2,7 @@
 .github/**
 .gitignore
 .vscode/**
+docs/**
+pilot-fixture/**
 node_modules/**
 *.vsix
