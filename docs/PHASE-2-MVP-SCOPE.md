@@ -99,7 +99,9 @@ This dry run checked prompt-to-fixture consistency and form flow only. It provid
 
 - The first package included a generated `.brud/history/cleanup.json` file. Added `**/.brud/**` to `.vscodeignore` and rebuilt; the resulting VSIX contained the manifest, README, and extension source files, with no generated history or fixture files.
 - Installed `local-development.code-learning-coach@0.1.0` into the VS Code profile. The installed editor is `1.146.0`, which satisfies the declared `^1.90.0` engine range. The minimum `1.90.0` version was not tested.
-- Invoked `Learning Coach: Check Model Connection` from the regular VS Code window. The packaged extension activated and displayed its expected missing-endpoint/model settings message before making a provider request. No real-provider request was sent from the installed package; configured coaching flows were exercised in the Extension Development Host against a local mock.
+- Invoked `Learning Coach: Check Model Connection` from the regular VS Code window. The packaged extension activated and displayed its expected missing-endpoint/model settings message before making a provider request.
+- Then configured the installed package temporarily to use a mock bound to `127.0.0.1` and asked a fixture question. The confirmation screen showed the local destination; only `pilot-fixture/src/taskCounts.js:4` was approved. The mock logged exactly one request with project context and fixture code, and the installed extension displayed Hint 1 and the sent source location. No external provider was contacted.
+- Reset the temporary endpoint and model settings to their defaults, stopped the mock server, and removed its temporary script.
 - `vsce package` warned that no LICENSE file is present. The manifest says `UNLICENSED`; decide the distribution license before publishing.
 
 ## Decisions to revisit after the pilot
