@@ -70,7 +70,7 @@ Before inviting pilot users:
 ## Initial implementation read-through (2026-12-01)
 
 - The manifest declares VS Code `^1.90.0`, the repository has an Extension Development Host launch configuration, and GitHub Actions packages a VSIX. The source-loaded extension was exercised in a live Extension Development Host; installing the packaged VSIX and checking the declared minimum editor version remain open.
-- A local mock smoke test exercised the question, context confirmation, first hint, retry, and later-hint paths. The attempt-review and self-explanation flows have not been exercised end to end.
+- Local mock smoke tests exercised the question, context confirmation, first hint, retry, later-hint, attempt-review, and self-explanation paths. All model responses were canned, so response quality remains unvalidated.
 - A static source scan found no workspace write/delete, command execution, or telemetry calls. Workspace reads are initiated by a coaching request, and selected context is shown for confirmation before it is sent.
 - The read-through found that related excerpts were limited by line count but not character count. The ranker now caps each related excerpt at 4,000 characters and each shared-term explanation at 12 entries; both new questions and attempt reviews use this ranker.
 - Representative pilot tasks and a short post-task form are drafted in [Phase 2 pilot kit](PHASE-2-PILOT-KIT.md); they have not been tried with participants.
@@ -80,9 +80,11 @@ Before inviting pilot users:
 - In the Extension Development Host, `Learning Coach: Ask for a Hint` opened the context preview. After the user confirmed, the request included the selected `src/taskCounts.js:4` excerpt. A temporary provider bound to `127.0.0.1` received the request; its metadata log confirmed project context and fixture code were present. It did not log request bodies or credentials, and no external provider was contacted.
 - The extension displayed the mock's first hint. The first retry failed while the mock was unavailable; the extension's retry control succeeded once the local server was reachable.
 - A later-hint request reached the mock and rendered in the session. The mock initially repeated its first answer because its temporary follow-up detector did not match the extension's request format. After adjusting that test-only detector, a subsequent later-hint request displayed a distinct response. This checks basic follow-up transport and rendering, not hint quality or whether hint progression improves learning.
+- The attempt-review prompt accepted a synthetic attempt. Before sending, the context preview showed the attempt and the previously approved excerpt; the mock's metadata confirmed the request included both attempt text and fixture context. The extension rendered the mock's follow-up as Hint 2.
+- The self-explanation prompt accepted a synthetic explanation and rendered a separate, ungraded Coach feedback response. The reflection request contained the task, earlier hints, and explanation without a project-context block. The mock logged only request metadata, including that this was a reflection request.
 - The temporary endpoint and model settings were reset afterward. The mock server was stopped and its temporary script was removed.
 
-This smoke test does not validate packaged VSIX installation, compatibility with every VS Code-compatible editor, real-provider behavior, attempt-review or self-explanation quality, pilot usability, or learning impact.
+These smoke tests do not validate packaged VSIX installation, compatibility with every VS Code-compatible editor, real-provider behavior, response quality beyond canned fixtures, pilot usability, or learning impact.
 
 ## Decisions to revisit after the pilot
 
