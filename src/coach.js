@@ -72,10 +72,10 @@ function formatContext({ activePath, activeLine, activeText, relatedFiles }) {
 function buildMessages({ question, activePath, activeLine, activeText, relatedFiles, previousHints, attempts = [] }) {
   const hintLevel = previousHints.length + 1;
   const instruction = hintLevel === 1
-    ? "Give only one short Socratic hint or question. Do not write the solution or code. Point to a relevant existing project example if provided."
+    ? "Give one short Socratic question or observation in at most two sentences. Do not include code or write the solution. Point to a relevant existing project example if provided."
     : hintLevel === 2
-      ? "Give a more specific conceptual hint and connect it to the user's project if useful. Still do not provide the finished code."
-      : "Give a concrete sequence of reasoning steps or pseudocode. Explain the underlying concept, but do not produce a complete implementation or patch.";
+      ? "Give a more specific conceptual hint in at most four short sentences and connect it to the user's project if useful. Still do not provide finished code."
+      : "Give at most three concrete reasoning steps or language-neutral pseudocode. Explain the underlying concept, but do not produce a complete implementation, drop-in code block, or patch.";
 
   const messages = [
     {
@@ -105,7 +105,7 @@ function buildReflectionMessages({ question, hints, explanation }) {
   return [
     {
       role: "system",
-      content: `You are a programming tutor checking a learner's explanation. ${INPUT_BOUNDARY} Briefly identify what they understood correctly, gently correct any misconception with a clue or question, and ask one follow-up only if needed. Do not assign a score, write code, or reveal the full solution.`
+      content: `You are a programming tutor checking a learner's explanation. ${INPUT_BOUNDARY} In at most three short sentences, identify what they understood correctly, gently correct any misconception with a clue or question, and ask at most one follow-up only if needed. Do not assign a score, write code, or reveal the full solution.`
     },
     {
       role: "user",
