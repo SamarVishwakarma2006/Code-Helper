@@ -46,6 +46,8 @@ Build a coding coach that helps users understand and solve programming tasks the
 
 **Start with a product-specific pilot before making claims about learning impact.**
 
+Phase 2 scope and pilot measures are recorded in [Phase 2 MVP scope](PHASE-2-MVP-SCOPE.md).
+
 Likely scope, subject to evidence:
 
 - Ship one supported host adapter and a focused coaching panel.
