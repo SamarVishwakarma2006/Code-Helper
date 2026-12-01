@@ -91,3 +91,4 @@ Use evidence from real use to decide whether to remain an individual learning ex
 - **2026-11-30:** Added current technical progress. Human research and learning validation remain open.
 - **2026-12-01:** Completed desk research in place of interviews at the user's direction; documented product-specific validation as an open Phase 2 pilot requirement. See [Phase 1 desk research](PHASE-1-DESK-RESEARCH.md).
 - **2026-12-01:** Drafted task scenarios and a short post-task form for a no-interview Phase 2 pilot. See [Phase 2 pilot kit](PHASE-2-PILOT-KIT.md).
+- **2026-12-01:** Ran a local-mock smoke in the VS Code Extension Development Host. Context confirmation, hint delivery, retry, and later-hint rendering worked at a basic level; packaged VSIX installation, real-provider behavior, and participant validation remain open. See [Phase 2 MVP scope](PHASE-2-MVP-SCOPE.md).
