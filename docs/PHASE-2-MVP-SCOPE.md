@@ -23,7 +23,7 @@ This scope does not claim that the extension improves learning. The first pilot 
 - User-initiated questions from the editor, including selected code and bounded active-file context.
 - A context confirmation screen showing the excerpts and provider destination before content is sent.
 - A graduated hint flow, attempt-aware follow-up, and optional self-explanation feedback.
-- Local project search that suggests relevant examples with source locations and a brief reason for each match.
+- Local project search that suggests relevant examples with source locations and a brief reason for each match; cap each related excerpt at 4,000 characters and each shared-term list at 12 entries.
 - One configurable OpenAI-compatible provider path, with credentials kept in editor secret storage.
 - Clear loading, cancellation, retry, missing-context, and provider-error states.
 - No automatic file edits, terminal commands, silent workspace indexing, or default telemetry.
@@ -66,6 +66,14 @@ Before inviting pilot users:
 3. Confirm context, provider destination, and failure states are visible and recoverable.
 4. Confirm the extension does not write files, run commands, or collect telemetry by default.
 5. Prepare a small set of representative tasks and the post-task measures above.
+
+## Initial implementation read-through (2026-12-01)
+
+- The manifest declares VS Code `^1.90.0`, the repository has an Extension Development Host launch configuration, and GitHub Actions packages a VSIX. Installation and activation have not been confirmed in a running editor.
+- The question, context confirmation, hint progression, follow-up, provider notice, and error/retry paths are present in the source. Their end-to-end behavior has not been exercised in a live host.
+- A static source scan found no workspace write/delete, command execution, or telemetry calls. Workspace reads are initiated by a coaching request, and selected context is shown for confirmation before it is sent.
+- The read-through found that related excerpts were limited by line count but not character count. The ranker now caps each related excerpt at 4,000 characters and each shared-term explanation at 12 entries; both new questions and attempt reviews use this ranker.
+- Representative pilot tasks and the short post-task form are still to be prepared before inviting participants.
 
 ## Decisions to revisit after the pilot
 
