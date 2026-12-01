@@ -55,7 +55,7 @@ Likely scope, subject to evidence:
 - Add simple local retrieval for relevant examples from the current project.
 - Support one provider path selected during Phase 1, with a provider interface that allows later alternatives.
 - Add inspectable preferences/history, deletion controls, and clear failure states.
-- Pilot with the provisional target users and measure independent attempts, comprehension or transfer, repeat usage, and retrieval relevance. Treat the audience and learning benefit as hypotheses until measured.
+- Pilot with the provisional target users using the [Phase 2 pilot kit](PHASE-2-PILOT-KIT.md); measure independent attempts, comprehension or transfer, repeat usage, and retrieval relevance. Treat the audience and learning benefit as hypotheses until measured.
 
 ## Phase 3 — Improve learning quality (provisional)
 
@@ -90,3 +90,4 @@ Use evidence from real use to decide whether to remain an individual learning ex
 - **2026-11-30:** Initial roadmap drafted. Phase 2 onward remains provisional pending Phase 1 results.
 - **2026-11-30:** Added current technical progress. Human research and learning validation remain open.
 - **2026-12-01:** Completed desk research in place of interviews at the user's direction; documented product-specific validation as an open Phase 2 pilot requirement. See [Phase 1 desk research](PHASE-1-DESK-RESEARCH.md).
+- **2026-12-01:** Drafted task scenarios and a short post-task form for a no-interview Phase 2 pilot. See [Phase 2 pilot kit](PHASE-2-PILOT-KIT.md).

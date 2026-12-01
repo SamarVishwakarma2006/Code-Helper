@@ -65,7 +65,7 @@ Before inviting pilot users:
 2. Verify the normal help flow from question through context approval, hint, and follow-up.
 3. Confirm context, provider destination, and failure states are visible and recoverable.
 4. Confirm the extension does not write files, run commands, or collect telemetry by default.
-5. Prepare a small set of representative tasks and the post-task measures above.
+5. Use the draft tasks and form in [Phase 2 pilot kit](PHASE-2-PILOT-KIT.md); revise them after a dry run.
 
 ## Initial implementation read-through (2026-12-01)
 
@@ -73,7 +73,7 @@ Before inviting pilot users:
 - The question, context confirmation, hint progression, follow-up, provider notice, and error/retry paths are present in the source. Their end-to-end behavior has not been exercised in a live host.
 - A static source scan found no workspace write/delete, command execution, or telemetry calls. Workspace reads are initiated by a coaching request, and selected context is shown for confirmation before it is sent.
 - The read-through found that related excerpts were limited by line count but not character count. The ranker now caps each related excerpt at 4,000 characters and each shared-term explanation at 12 entries; both new questions and attempt reviews use this ranker.
-- Representative pilot tasks and the short post-task form are still to be prepared before inviting participants.
+- Representative pilot tasks and a short post-task form are drafted in [Phase 2 pilot kit](PHASE-2-PILOT-KIT.md); they have not been tried with participants.
 
 ## Decisions to revisit after the pilot
 
