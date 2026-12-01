@@ -73,7 +73,7 @@ Before inviting pilot users:
 - Local mock smoke tests exercised the question, context confirmation, first hint, retry, later-hint, attempt-review, and self-explanation paths. All model responses were canned, so response quality remains unvalidated.
 - A static source scan found no workspace write/delete, command execution, or telemetry calls. Workspace reads are initiated by a coaching request, and selected context is shown for confirmation before it is sent.
 - The read-through found that related excerpts were limited by line count but not character count. The ranker now caps each related excerpt at 4,000 characters and each shared-term explanation at 12 entries; both new questions and attempt reviews use this ranker.
-- Representative pilot tasks and a short post-task form are drafted in [Phase 2 pilot kit](PHASE-2-PILOT-KIT.md); they have not been tried with participants.
+- Representative pilot tasks and a short post-task form are in [Phase 2 pilot kit](PHASE-2-PILOT-KIT.md). A participant-free dry run against the synthetic fixture is complete; participant usability remains unknown.
 
 ### Live local-mock smoke (2026-12-01)
 
@@ -85,6 +85,15 @@ Before inviting pilot users:
 - The temporary endpoint and model settings were reset afterward. The mock server was stopped and its temporary script was removed.
 
 These smoke tests do not validate compatibility with every VS Code-compatible editor, real-provider behavior, response quality beyond canned fixtures, pilot usability, or learning impact.
+
+### Pilot-kit dry run (2026-12-01)
+
+- Ran Task A's sample against the untouched fixture: the buggy function returned `2`, changed both statuses to `"open"`, and caused `countClosedTasks` to return `0` afterward. This confirmed the stated failure and motivated a concrete written transfer prompt.
+- Walked through Task B against the existing `normalizeEmail` and `findAccountById` examples. The requested function is intentionally left for the learner; its normalization and missing-match examples are now explicit, and the transfer prompt checks empty-list behavior.
+- The form asked for a transfer answer while the task-specific transfer prompts appeared only in private facilitator notes. Moved those prompts into the written post-task form so it can be completed without an interview or verbal follow-up.
+- Updated facilitator setup to use the ready-to-open fixture as-is instead of copying duplicate code, and aligned the minimal outcome log with timing, abandonment, repeated requests, and blocking errors.
+
+This dry run checked prompt-to-fixture consistency and form flow only. It provides no evidence about participant usability, hint quality, task completion, or learning outcomes.
 
 ### Packaged VSIX install check (2026-12-01)
 
