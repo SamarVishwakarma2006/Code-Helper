@@ -299,13 +299,28 @@ function closeContextPicker() {
 
 async function generateHint(context, isNext, isReflection = false) {
   if (!session) return;
-  if (activeRequestController) {
+  if (session.requestPending || activeRequestController) {
     vscode.window.showInformationMessage("A coaching request is already in progress.");
     return;
   }
   const currentSession = session;
+  currentSession.requestPending = true;
+  currentSession.requestIssue = undefined;
+  currentSession.requestIssueIsError = false;
+  showSession(context);
   const { endpoint, model } = currentSession.provider;
-  const apiKey = await context.secrets.get(SECRET_KEY);
+  let apiKey;
+  try {
+    apiKey = await context.secrets.get(SECRET_KEY);
+  } catch (error) {
+    if (session !== currentSession) return;
+    currentSession.requestPending = false;
+    currentSession.requestIssue = error.message;
+    currentSession.requestIssueIsError = true;
+    vscode.window.showErrorMessage(error.message);
+    showSession(context);
+    return;
+  }
   if (session !== currentSession) return;
 
   const controller = new AbortController();
@@ -349,15 +364,22 @@ async function generateHint(context, isNext, isReflection = false) {
       } else {
         currentSession.hints.push(answer);
       }
+      currentSession.requestPending = false;
       showSession(context);
     } catch (error) {
       if (session !== currentSession) return;
+      currentSession.requestPending = false;
       if (error.name === "AbortError") {
-        if (timedOut) vscode.window.showErrorMessage("The coaching request timed out.");
-        else vscode.window.showInformationMessage("The coaching request was cancelled.");
+        currentSession.requestIssue = timedOut ? "The coaching request timed out." : "The coaching request was cancelled.";
+        currentSession.requestIssueIsError = timedOut;
+        if (timedOut) vscode.window.showErrorMessage(currentSession.requestIssue);
+        else vscode.window.showInformationMessage(currentSession.requestIssue);
       } else {
+        currentSession.requestIssue = error.message;
+        currentSession.requestIssueIsError = true;
         vscode.window.showErrorMessage(error.message);
       }
+      showSession(context);
     } finally {
       cancel.dispose();
       clearTimeout(timeout);
@@ -376,6 +398,11 @@ async function revealNextHint(context) {
     return;
   }
   await generateHint(context, true);
+}
+
+async function retryRequest(context) {
+  if (!session) return;
+  await generateHint(context, session.hints.length > 0, Boolean(session.pendingReflection));
 }
 
 function clearSession() {
@@ -494,6 +521,7 @@ function showSession(context) {
     panel.webview.onDidReceiveMessage(async (message) => {
       if (message?.type === "newQuestion") await askForHint(context);
       if (message?.type === "nextHint") await revealNextHint(context);
+      if (message?.type === "retryRequest") await retryRequest(context);
       if (message?.type === "reviewAttempt") await reviewAttempt(context);
       if (message?.type === "checkUnderstanding") await checkUnderstanding(context);
       if (message?.type === "clearSession") clearSession();
@@ -597,9 +625,19 @@ function renderSession(current) {
       <li><details><summary>${escapeHtml(source.label)}</summary><div class="muted">${escapeHtml(source.reason || "")}</div><pre class="context">${escapeHtml(source.text || "")}</pre><button class="link" data-action="openSource" data-index="${index}">Open source file</button></details></li>
     `).join("")}</ul></section>
   ` : "";
-  const nextHint = current.hints.length < 3
-    ? '<button class="primary" data-action="nextHint">Reveal next hint</button><button data-action="reviewAttempt">I tried it — review my attempt</button>'
-    : '<p class="muted">You have reached the last hint. Start a new question to begin again.</p>';
+  const nextHint = current.requestPending
+    ? ""
+    : current.requestIssue
+      ? `<button class="primary" data-action="retryRequest">${current.pendingReflection ? "Retry explanation check" : current.hints.length ? "Retry response" : "Retry first hint"}</button>`
+      : current.hints.length < 3
+        ? '<button class="primary" data-action="nextHint">Reveal next hint</button><button data-action="reviewAttempt">I tried it — review my attempt</button>'
+        : '<p class="muted">You have reached the last hint. Start a new question to begin again.</p>';
+  const requestIssue = current.requestIssue
+    ? `<p class="${current.requestIssueIsError ? "error" : "muted"}" role="status">${escapeHtml(current.requestIssue)}</p>`
+    : "";
+  const pendingNotice = current.requestPending && current.hints.length
+    ? '<p class="muted" role="status">Preparing a coaching response…</p>'
+    : "";
   const trustNotice = current.restrictedMode
     ? '<p class="muted">Restricted Mode: workspace files were not read or sent.</p>'
     : "";
@@ -621,12 +659,15 @@ function renderSession(current) {
       .primary { padding: 6px 12px; color: var(--vscode-button-foreground); background: var(--vscode-button-background); border: 0; }
       .link { padding: 0; border: 0; color: var(--vscode-textLink-foreground); background: transparent; text-decoration: underline; }
       .muted { color: var(--vscode-descriptionForeground); }
+      .error { color: var(--vscode-errorForeground); }
     </style></head>
     <body>
       <h1>${escapeHtml(current.question)}</h1>
       ${providerNotice}
       ${trustNotice}
-      ${hints || '<p class="muted">Preparing your first hint…</p>'}
+      ${requestIssue}
+      ${pendingNotice}
+      ${hints || (requestIssue ? "" : '<p class="muted">Preparing your first hint…</p>')}
       ${sources}
       ${nextHint}
       ${current.hints.length ? '<p><button data-action="checkUnderstanding">Check my understanding</button></p>' : ""}
@@ -638,6 +679,7 @@ function renderSession(current) {
           const button = event.target.closest('[data-action]');
           if (!button) return;
           if (button.dataset.action === 'nextHint') vscode.postMessage({ type: 'nextHint' });
+          if (button.dataset.action === 'retryRequest') vscode.postMessage({ type: 'retryRequest' });
           if (button.dataset.action === 'newQuestion') vscode.postMessage({ type: 'newQuestion' });
           if (button.dataset.action === 'reviewAttempt') vscode.postMessage({ type: 'reviewAttempt' });
           if (button.dataset.action === 'checkUnderstanding') vscode.postMessage({ type: 'checkUnderstanding' });
