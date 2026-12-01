@@ -307,7 +307,6 @@ async function generateHint(context, isNext, isReflection = false) {
   currentSession.requestPending = true;
   currentSession.requestIssue = undefined;
   currentSession.requestIssueIsError = false;
-  showSession(context);
   const { endpoint, model } = currentSession.provider;
   let apiKey;
   try {
@@ -330,6 +329,7 @@ async function generateHint(context, isNext, isReflection = false) {
     timedOut = true;
     controller.abort();
   }, 60_000);
+  showSession(context);
   await vscode.window.withProgress({
     location: vscode.ProgressLocation.Notification,
     title: isReflection ? "Checking your explanation…" : isNext ? "Preparing the next hint…" : "Thinking through a hint…",
@@ -522,6 +522,7 @@ function showSession(context) {
       if (message?.type === "newQuestion") await askForHint(context);
       if (message?.type === "nextHint") await revealNextHint(context);
       if (message?.type === "retryRequest") await retryRequest(context);
+      if (message?.type === "cancelRequest") activeRequestController?.abort();
       if (message?.type === "reviewAttempt") await reviewAttempt(context);
       if (message?.type === "checkUnderstanding") await checkUnderstanding(context);
       if (message?.type === "clearSession") clearSession();
@@ -626,7 +627,7 @@ function renderSession(current) {
     `).join("")}</ul></section>
   ` : "";
   const nextHint = current.requestPending
-    ? ""
+    ? '<button class="primary" data-action="cancelRequest">Stop request</button>'
     : current.requestIssue
       ? `<button class="primary" data-action="retryRequest">${current.pendingReflection ? "Retry explanation check" : current.hints.length ? "Retry response" : "Retry first hint"}</button>`
       : current.hints.length < 3
@@ -680,6 +681,7 @@ function renderSession(current) {
           if (!button) return;
           if (button.dataset.action === 'nextHint') vscode.postMessage({ type: 'nextHint' });
           if (button.dataset.action === 'retryRequest') vscode.postMessage({ type: 'retryRequest' });
+          if (button.dataset.action === 'cancelRequest') vscode.postMessage({ type: 'cancelRequest' });
           if (button.dataset.action === 'newQuestion') vscode.postMessage({ type: 'newQuestion' });
           if (button.dataset.action === 'reviewAttempt') vscode.postMessage({ type: 'reviewAttempt' });
           if (button.dataset.action === 'checkUnderstanding') vscode.postMessage({ type: 'checkUnderstanding' });
