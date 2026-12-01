@@ -1,10 +1,10 @@
 # Roadmap
 
-**Status:** Rolling draft  
+**Status:** Rolling draft; Phase 1 desk research complete, product-specific learning impact unvalidated
 **Version:** 0.1  
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-01
 
-This roadmap is intentionally provisional. The scope and priorities for Phase 2 onward will be revised after Phase 1 user and technical validation.
+This roadmap is intentionally provisional. Phase 1 technical work and desk research are recorded below. Participant research was not conducted; audience fit and this product's learning impact remain assumptions. Phase 2 should begin with a small product-specific pilot before making learning claims.
 
 ## Product direction
 
@@ -12,16 +12,15 @@ Build a coding coach that helps users understand and solve programming tasks the
 
 ## Phase 1 — Validate the problem and the first host
 
-**Purpose:** Determine who needs this most, what workflow they need help with, and whether the product can deliver useful project-aware coaching in an existing IDE.
+**Purpose:** Establish a provisional user/problem direction, review published evidence about AI coding help and learner concerns, and verify a first technical host. Direct user and product validation remain open.
 
 ### Work
 
-- Interview and observe people learning or practicing coding in their actual editor.
-- Document their current workaround and situations where agent-generated answers interfere with learning.
+- Review public developer surveys and learning studies for reported concerns and design evidence. Participant interviews and observation were skipped at the user's direction; secondary research does not count as observed behavior.
 - Choose one primary user group and one first workflow (for example, debugging a beginner's project).
 - Compare candidate IDEs and extension APIs; build a small compatibility spike for the most promising host.
 - Prototype a request → graduated hint → project example → user explanation loop.
-- Test whether retrieved examples are relevant and whether users can explain or reuse the suggested concept afterward.
+- Review published evidence about scaffolding and learning; test this product's retrieval relevance and learning outcomes in a future pilot.
 - Review privacy expectations, context visibility, and acceptable history behavior.
 
 ### Progress
@@ -32,20 +31,20 @@ Build a coding coach that helps users understand and solve programming tasks the
 - [x] Build a read-only VS Code API prototype with visible context confirmation, a coaching panel, hint progression, openable source locations, attempt-aware follow-up, a self-explanation check, and a new-question action.
 - [x] Add a GitHub Actions build that publishes a downloadable VSIX artifact for each push or pull request.
 - [x] Record the basic privacy boundaries in the PRD and implementation.
-- [ ] Conduct interviews and observe real coding sessions (skipped at the user's direction; no user evidence collected).
-- [ ] Test whether hints and retrieved examples improve understanding (requires user sessions; unvalidated).
+- [x] Complete desk research on developer and learner concerns, AI coding assistance, and learning scaffolds in place of interviews, at the user's direction. This is secondary evidence, not product validation.
+- [x] Record research implications and the evidence gap: this product's hints and project examples have not been tested for relevance or learning impact.
 
 ### Exit criteria
 
-- One primary user and high-frequency problem are selected based on observed behavior.
+- A provisional user and problem direction are documented with evidence and explicit limitations; direct user validation is still needed.
 - A first host and support boundary are documented.
-- Users can complete the prototype workflow without the assistant taking over code edits.
-- Evidence identifies whether contextual recall and graduated hints improve the experience.
-- PRD, architecture, and roadmap are revised with explicit next-phase scope and measurable targets.
+- The prototype implements a user-directed flow without automatic code edits; usability has not been observed with participants.
+- Published evidence informs the design, and the product-specific effect of contextual recall and graduated hints is listed as an open question.
+- PRD, architecture, and roadmap are revised with explicit next-phase scope and outcomes to measure.
 
 ## Phase 2 — Build the narrow MVP (provisional)
 
-**Start only after Phase 1 review.**
+**Start with a product-specific pilot before making claims about learning impact.**
 
 Likely scope, subject to evidence:
 
@@ -54,7 +53,7 @@ Likely scope, subject to evidence:
 - Add simple local retrieval for relevant examples from the current project.
 - Support one provider path selected during Phase 1, with a provider interface that allows later alternatives.
 - Add inspectable preferences/history, deletion controls, and clear failure states.
-- Pilot with the Phase 1 target users and measure independent attempts, comprehension, repeat usage, and retrieval relevance.
+- Pilot with the provisional target users and measure independent attempts, comprehension or transfer, repeat usage, and retrieval relevance. Treat the audience and learning benefit as hypotheses until measured.
 
 ## Phase 3 — Improve learning quality (provisional)
 
@@ -88,3 +87,4 @@ Use evidence from real use to decide whether to remain an individual learning ex
 
 - **2026-11-30:** Initial roadmap drafted. Phase 2 onward remains provisional pending Phase 1 results.
 - **2026-11-30:** Added current technical progress. Human research and learning validation remain open.
+- **2026-12-01:** Completed desk research in place of interviews at the user's direction; documented product-specific validation as an open Phase 2 pilot requirement. See [Phase 1 desk research](PHASE-1-DESK-RESEARCH.md).

@@ -1,7 +1,7 @@
 # Phase 1: Current Results and Decisions
 
-**Status:** Partial completion  
-**Last updated:** 2026-11-30
+**Status:** Technical work and desk research complete; direct user validation remains open
+**Last updated:** 2026-12-01
 
 ## What was completed
 
@@ -34,11 +34,20 @@
 
 ## What was skipped
 
-At the user's direction, no participant interviews, screen observations, or comprehension checks were conducted. No user behavior, demand, or learning impact is claimed here.
+At the user's direction, no participant interviews, screen observations, or product comprehension checks were conducted. A web-based desk-research pass was completed instead and is documented in [Phase 1 desk research](PHASE-1-DESK-RESEARCH.md). It summarizes reported concerns and findings in published studies, but it does not establish this product's demand, usability, relevance, or learning impact.
+
+## Desk-research findings
+
+- Survey respondents describe trust as conditional on being able to validate AI output; skill-loss and privacy/security concerns are relevant to a learning-focused coding assistant.
+- Studies of novice programmers identify prompt formulation and understanding generated code as challenges. One small study also found that AI could feel less judgmental for basic questions, while showing no significant learning-gain difference between its AI and human-tutor groups.
+- Published work suggests structured scaffolding and learner control are promising design directions, but study settings differ from this extension and findings do not validate its hint flow.
+- These findings support visible source context, concise progressive hints, learner control, explainable retrieval, privacy clarity, and measuring comprehension separately from task completion.
+
+See the research document for source populations, links, caveats, and implications.
 
 ## Working decisions
 
-1. **First audience (provisional):** self-taught beginners building a JavaScript or TypeScript project in a VS Code API-compatible editor.
+1. **First audience (provisional):** self-taught beginners building a JavaScript or TypeScript project in a VS Code API-compatible editor. Desk research did not validate that this group has the strongest need.
 2. **First workflow (provisional):** ask for help using current editor context; receive a first hint, then reveal more specific help when requested.
 3. **First host:** VS Code Extension API. This creates a candidate path for compatible editor forks.
 4. **Cross-IDE approach:** keep coaching logic separate from IDE APIs and add native adapters where the VS Code package cannot run.
@@ -56,7 +65,9 @@ At the user's direction, no participant interviews, screen observations, or comp
 - Which VS Code-derived hosts run the prototype correctly.
 - Which non-VS-Code adapter should be next.
 - Whether users prefer a configurable provider or a managed model service.
+- Whether this product's hints and project examples help users understand and independently reuse a concept.
+- Whether users find the context review, hint progression, and coaching panel usable during real coding work.
 
 ## Next development milestone
 
-The prototype is ready for local use with a configured endpoint and model. Human research remains skipped unless the user later asks to resume it.
+The prototype is ready for local use with a configured endpoint and model. The next product milestone is a small pilot that checks task relevance, independent attempts, comprehension or transfer, and retrieval quality before making learning claims. No interviews or other participant research were conducted in this phase.

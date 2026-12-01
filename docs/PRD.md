@@ -2,7 +2,7 @@
 
 **Status:** Draft  
 **Version:** 0.1  
-**Last updated:** 2026-11-30  
+**Last updated:** 2026-12-01
 **Working name:** TBD
 
 ## 1. Product summary
@@ -29,7 +29,7 @@ The product hypothesis is that users will learn and retain more when help is con
 - Instructors or mentors who want learners to receive contextual, scaffolded help.
 - Developers learning an unfamiliar codebase or language who want to understand its existing patterns.
 
-**Provisional first audience:** self-taught beginners building a JavaScript or TypeScript project in a VS Code API-compatible editor. This is a working choice for the prototype, not a research finding; interviews were skipped at the user's direction. Classroom administration and team analytics are out of scope.
+**Provisional first audience:** self-taught beginners building a JavaScript or TypeScript project in a VS Code API-compatible editor. This remains a working choice, not a validated segment. Interviews and observation were skipped at the user's direction; desk research on broader developer and novice-programming concerns is documented in [Phase 1 desk research](PHASE-1-DESK-RESEARCH.md). Classroom administration and team analytics are out of scope.
 
 ## 4. Product principles
 
@@ -113,7 +113,8 @@ The primary outcome is improved user understanding and independent problem-solvi
 - **IDE fragmentation:** Similar-looking editors may differ in APIs, extension marketplaces, model access, and policy. Broad support may cost more than the core product.
 - **Weak project recall:** A wrong or superficially similar example can mislead learners. Relevance must be explainable and easy to reject.
 - **Users may ask for answers:** A strict tutor can frustrate users. The interaction should let them control the hint depth while preserving the default teaching posture.
-- **Learning impact is unproven:** User satisfaction alone does not prove learning. Phase 1 should observe whether people can explain or reuse the idea afterward.
+- **Learning impact is unproven:** User satisfaction alone does not prove learning. A future pilot should measure whether people can explain or reuse the idea afterward.
+- **AI help can create verification and practice concerns:** Desk research reports conditional trust, concern about losing skills, and beginner difficulty expressing intent or understanding generated code. This supports progressive help and inspectable context, but does not establish how this product performs.
 - **Privacy and trust:** Workspace code may be sensitive. Data flow and context selection must be visible and limited.
 
 ## 11. Open questions
@@ -127,13 +128,12 @@ The primary outcome is improved user understanding and independent problem-solvi
 
 ## 12. Phase 1 exit criteria
 
-Phase 1 is complete when the team has:
+The read-only VS Code prototype, provisional audience and workflow, and desk-research synthesis are documented. Product-specific validation remains open. A future pilot should:
 
-- Observed target users attempting real coding tasks and documented their current workaround.
-- Chosen a narrow initial audience and primary workflow.
-- Validated a host integration path with a working technical spike.
-- Tested a clickable or functional coaching flow with graduated hints and project examples.
-- Gathered evidence that users can explain or reuse what they learned, and identified the largest failure mode.
-- Updated this PRD and the roadmap with validated scope, success thresholds, and next-phase priorities.
+- Observe people attempting real coding tasks and document their current workaround.
+- Check whether the provisional audience and workflow match a recurring need.
+- Evaluate the coaching flow's usability and project-example relevance.
+- Measure whether users can explain or reuse a concept after help, and identify the largest failure mode.
+- Update this PRD and the roadmap based on product-specific evidence and set success thresholds.
 
-**Current status:** A read-only technical prototype has been started. Interviews, observation, comprehension checks, and user validation have not been completed, so audience choice and learning impact remain unvalidated. See [Phase 1 results](PHASE-1-RESULTS.md).
+**Current status (2026-12-01):** A read-only technical prototype and a desk-research synthesis are complete. The audience choice, real-world workflow, and learning impact remain unvalidated because no participants tested the product. Use the next pilot to measure independent attempts, comprehension or transfer, and retrieval relevance. See [Phase 1 results](PHASE-1-RESULTS.md) and [Phase 1 desk research](PHASE-1-DESK-RESEARCH.md).
