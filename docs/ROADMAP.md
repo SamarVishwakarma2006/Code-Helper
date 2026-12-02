@@ -2,7 +2,7 @@
 
 **Status:** Rolling draft; Phase 1 desk research complete, product-specific learning impact unvalidated
 **Version:** 0.1  
-**Last updated:** 2026-12-01
+**Last updated:** 2026-12-02
 
 This roadmap is intentionally provisional. Phase 1 technical work and desk research are recorded below. Participant research was not conducted; audience fit and this product's learning impact remain assumptions. Phase 2 should begin with a small product-specific pilot before making learning claims.
 
@@ -97,3 +97,4 @@ Use evidence from real use to decide whether to remain an individual learning ex
 - **2026-12-01:** Sent one approved synthetic-fixture hint request from the installed VSIX to a localhost-only mock; the extension rendered Hint 1 and the fixture source location. Temporary settings were restored and the mock was removed. Real-provider behavior and response quality remain unverified. See [Phase 2 MVP scope](PHASE-2-MVP-SCOPE.md).
 - **2026-12-01:** Verified installed-package error recovery with a deliberate local HTTP 503. The error detail appeared in the session and notification, and `Retry first hint` succeeded on the next mock response. No external provider was contacted. See [Phase 2 MVP scope](PHASE-2-MVP-SCOPE.md).
 - **2026-12-01:** Dry-ran the pilot tasks and written form against the synthetic fixture. Clarified starter setup, Task A's observable bug, and task-specific written transfer prompts; no participant validation was performed. See [Phase 2 pilot kit](PHASE-2-PILOT-KIT.md).
+- **2026-12-02:** Verified cancellation from the installed package: `Stop request` aborted a delayed localhost mock response, and retry displayed Hint 1 using the approved fixture context. No external provider was contacted. See [Phase 2 MVP scope](PHASE-2-MVP-SCOPE.md).

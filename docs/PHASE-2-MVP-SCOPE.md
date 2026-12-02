@@ -1,7 +1,7 @@
 # Phase 2 Step 1: MVP Scope and Pilot Measures
 
 **Status:** Scope draft  
-**Last updated:** 2026-12-01
+**Last updated:** 2026-12-02
 
 ## Goal
 
@@ -104,6 +104,12 @@ This dry run checked prompt-to-fixture consistency and form flow only. It provid
 - Checked failure recovery in the installed package with the same fixture. The local mock deliberately returned HTTP 503; the extension showed the status and error detail in the notification and session, with a `Retry first hint` action. Retrying sent a second request to the mock and rendered Hint 1. Both requests contained the approved fixture context, and no external provider was contacted.
 - Reset the temporary endpoint and model settings to their defaults, stopped the mock server, and removed its temporary script.
 - `vsce package` warned that no LICENSE file is present. The manifest says `UNLICENSED`; decide the distribution license before publishing.
+
+### Packaged VSIX cancellation check (2026-12-02)
+
+- From the installed package, sent a fixture request to a localhost-only mock that held its first response. While the request was pending, `Stop request` cancelled it; the session showed `The coaching request was cancelled.` and offered `Retry first hint`.
+- The mock confirmed the client closed the first response connection before completion. Retrying sent a second request with the approved fixture context and displayed Hint 1. No external provider was contacted.
+- Restored the endpoint and model settings, stopped the mock, removed its temporary script, and cleared the test session.
 
 ## Decisions to revisit after the pilot
 
