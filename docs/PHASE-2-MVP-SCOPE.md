@@ -111,6 +111,12 @@ This dry run checked prompt-to-fixture consistency and form flow only. It provid
 - The mock confirmed the client closed the first response connection before completion. Retrying sent a second request with the approved fixture context and displayed Hint 1. No external provider was contacted.
 - Restored the endpoint and model settings, stopped the mock, removed its temporary script, and cleared the test session.
 
+### Packaged VSIX no-context check (2026-12-02)
+
+- Asked an unrelated question with no active source file and no matching project example. The installed extension displayed its no-code-context warning with the localhost provider destination.
+- The mock logged one question request with no active-code excerpt and no related example; the request explicitly noted that no active code was included. The installed extension returned a hint. No external provider was contacted.
+- Restored the endpoint and model defaults, stopped the mock, removed its temporary script, and cleared the session.
+
 ## Decisions to revisit after the pilot
 
 - Whether this audience and workflow are worth prioritizing.
