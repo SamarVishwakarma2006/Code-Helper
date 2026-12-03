@@ -26,6 +26,9 @@ jobs:
       - name: Check JavaScript syntax
         run: npm run check
 
+      - name: Verify minimum VS Code version
+        run: npm run test:minimum
+
       - name: Package extension
         run: npm run package:vsix
 

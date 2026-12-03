@@ -122,6 +122,7 @@ This dry run checked prompt-to-fixture consistency and form flow only. It provid
 - The extension manifest and packaged VSIX declare `engines.vscode: ^1.90.0`; the installed editor used in prior checks is VS Code `1.146.0`.
 - Attempted to obtain Microsoft's official VS Code `1.90.0` Windows x64 ZIP archive for an isolated portable-profile check. The shell download did not produce an archive, and the in-app browser blocked the download URL, so VS Code `1.90.0` could not be installed or run in this environment.
 - Result: the declared engine floor is recorded, but compatibility at the minimum version remains unverified. Microsoft's portable mode supports a separate data directory beside the extracted application; use that setup when the archive is available ([portable mode documentation](https://code.visualstudio.com/docs/setup/portable)).
+- Added a GitHub Actions integration check that launches VS Code 1.90.0, activates the extension, and checks that its main coaching command registers. The local runner could not resolve Microsoft's download host in this environment, so the first result will be available after the workflow runs in GitHub; this checks activation, not an interactive coaching request.
 
 ## Decisions to revisit after the pilot
 
