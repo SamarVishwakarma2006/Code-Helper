@@ -1,7 +1,7 @@
 # Phase 2 Step 1: MVP Scope and Pilot Measures
 
 **Status:** Scope draft  
-**Last updated:** 2026-12-02
+**Last updated:** 2026-12-03
 
 ## Goal
 
@@ -116,6 +116,12 @@ This dry run checked prompt-to-fixture consistency and form flow only. It provid
 - Asked an unrelated question with no active source file and no matching project example. The installed extension displayed its no-code-context warning with the localhost provider destination.
 - The mock logged one question request with no active-code excerpt and no related example; the request explicitly noted that no active code was included. The installed extension returned a hint. No external provider was contacted.
 - Restored the endpoint and model defaults, stopped the mock, removed its temporary script, and cleared the session.
+
+### Minimum VS Code version check (2026-12-03)
+
+- The extension manifest and packaged VSIX declare `engines.vscode: ^1.90.0`; the installed editor used in prior checks is VS Code `1.146.0`.
+- Attempted to obtain Microsoft's official VS Code `1.90.0` Windows x64 ZIP archive for an isolated portable-profile check. The shell download did not produce an archive, and the in-app browser blocked the download URL, so VS Code `1.90.0` could not be installed or run in this environment.
+- Result: the declared engine floor is recorded, but compatibility at the minimum version remains unverified. Microsoft's portable mode supports a separate data directory beside the extracted application; use that setup when the archive is available ([portable mode documentation](https://code.visualstudio.com/docs/setup/portable)).
 
 ## Decisions to revisit after the pilot
 

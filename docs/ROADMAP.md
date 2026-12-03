@@ -2,7 +2,7 @@
 
 **Status:** Rolling draft; Phase 1 desk research complete, product-specific learning impact unvalidated
 **Version:** 0.1  
-**Last updated:** 2026-12-02
+**Last updated:** 2026-12-03
 
 This roadmap is intentionally provisional. Phase 1 technical work and desk research are recorded below. Participant research was not conducted; audience fit and this product's learning impact remain assumptions. Phase 2 should begin with a small product-specific pilot before making learning claims.
 
@@ -99,3 +99,4 @@ Use evidence from real use to decide whether to remain an individual learning ex
 - **2026-12-01:** Dry-ran the pilot tasks and written form against the synthetic fixture. Clarified starter setup, Task A's observable bug, and task-specific written transfer prompts; no participant validation was performed. See [Phase 2 pilot kit](PHASE-2-PILOT-KIT.md).
 - **2026-12-02:** Verified cancellation from the installed package: `Stop request` aborted a delayed localhost mock response, and retry displayed Hint 1 using the approved fixture context. No external provider was contacted. See [Phase 2 MVP scope](PHASE-2-MVP-SCOPE.md).
 - **2026-12-02:** Checked the installed no-context path. The extension warned that no code was available and showed the localhost destination; the mock received only the question, with no active or related code excerpt. See [Phase 2 MVP scope](PHASE-2-MVP-SCOPE.md).
+- **2026-12-03:** Checked the declared VS Code `^1.90.0` engine floor. The official VS Code 1.90.0 archive could not be obtained in this environment, so minimum-version runtime compatibility remains unverified; prior packaged checks used VS Code 1.146.0. See [Phase 2 MVP scope](PHASE-2-MVP-SCOPE.md).
