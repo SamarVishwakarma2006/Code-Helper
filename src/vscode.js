@@ -535,6 +535,15 @@ function showSession(context) {
   panel.reveal(vscode.ViewColumn.Beside, true);
 }
 
+function renderWebview(nonce, styles, body) {
+  return `<!DOCTYPE html>
+  <html lang="en"><head><meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}';">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style nonce="${nonce}">${styles}</style></head>
+    <body>${body}</body></html>`;
+}
+
 function renderContextPreview(items, providerLabel, requestContext) {
   const nonce = crypto.randomBytes(16).toString("base64");
   const requestBlocks = [
@@ -564,11 +573,7 @@ function renderContextPreview(items, providerLabel, requestContext) {
     </article>
   `).join("");
 
-  return `<!DOCTYPE html>
-  <html lang="en"><head><meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}';">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <style nonce="${nonce}">
+  const styles = `
       body { padding: 16px; color: var(--vscode-foreground); font-family: var(--vscode-font-family); }
       h1 { font-size: 1.2rem; } .muted { color: var(--vscode-descriptionForeground); }
       .context { border: 1px solid var(--vscode-panel-border); margin: 16px 0; padding: 12px; }
@@ -576,8 +581,8 @@ function renderContextPreview(items, providerLabel, requestContext) {
       input { margin-top: 4px; } pre { overflow: auto; padding: 10px; background: var(--vscode-textCodeBlock-background); white-space: pre-wrap; }
       button { font: inherit; padding: 6px 12px; cursor: pointer; }
       .primary { color: var(--vscode-button-foreground); background: var(--vscode-button-background); border: 0; }
-    </style></head>
-    <body>
+  `;
+  const body = `
       <h1>Choose code context</h1>
       <p>This request will go to ${escapeHtml(providerLabel)}. Review the request details and code below. Nothing is sent until you confirm.</p>
       ${requestDetails}
@@ -593,7 +598,8 @@ function renderContextPreview(items, providerLabel, requestContext) {
         });
         document.getElementById('cancel').addEventListener('click', () => vscode.postMessage({ type: 'cancel' }));
       </script>
-    </body></html>`;
+  `;
+  return renderWebview(nonce, styles, body);
 }
 
 async function openSource(index) {
@@ -644,11 +650,7 @@ function renderSession(current) {
     : "";
   const providerNotice = `<p class="muted">Model destination for this session: ${escapeHtml(current.provider.label)}</p>`;
 
-  return `<!DOCTYPE html>
-  <html lang="en"><head><meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}';">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <style nonce="${nonce}">
+  const styles = `
       body { padding: 16px; color: var(--vscode-foreground); font-family: var(--vscode-font-family); }
       h1 { font-size: 1.2rem; } h2 { font-size: 1rem; }
       .hint { border-left: 2px solid var(--vscode-focusBorder); padding: 4px 12px; margin: 18px 0; }
@@ -661,8 +663,8 @@ function renderSession(current) {
       .link { padding: 0; border: 0; color: var(--vscode-textLink-foreground); background: transparent; text-decoration: underline; }
       .muted { color: var(--vscode-descriptionForeground); }
       .error { color: var(--vscode-errorForeground); }
-    </style></head>
-    <body>
+  `;
+  const body = `
       <h1>${escapeHtml(current.question)}</h1>
       ${providerNotice}
       ${trustNotice}
@@ -689,7 +691,8 @@ function renderSession(current) {
           if (button.dataset.action === 'openSource') vscode.postMessage({ type: 'openSource', index: Number(button.dataset.index) });
         });
       </script>
-    </body></html>`;
+  `;
+  return renderWebview(nonce, styles, body);
 }
 
 function escapeHtml(value) {
