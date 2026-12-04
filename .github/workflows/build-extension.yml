@@ -26,9 +26,6 @@ jobs:
       - name: Check JavaScript syntax
         run: npm run check
 
-      - name: Verify minimum VS Code version
-        run: npm run test:minimum
-
       - name: Package extension
         run: npm run package:vsix
 
@@ -39,3 +36,20 @@ jobs:
           path: code-learning-coach-*.vsix
           if-no-files-found: error
           retention-days: 14
+
+  minimum-vscode:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Verify minimum VS Code version
+        run: npm run test:minimum

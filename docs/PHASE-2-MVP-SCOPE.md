@@ -1,7 +1,7 @@
 # Phase 2 Step 1: MVP Scope and Pilot Measures
 
 **Status:** Scope draft  
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-04
 
 ## Goal
 
@@ -121,8 +121,13 @@ This dry run checked prompt-to-fixture consistency and form flow only. It provid
 
 - The extension manifest and packaged VSIX declare `engines.vscode: ^1.90.0`; the installed editor used in prior checks is VS Code `1.146.0`.
 - Attempted to obtain Microsoft's official VS Code `1.90.0` Windows x64 ZIP archive for an isolated portable-profile check. The shell download did not produce an archive, and the in-app browser blocked the download URL, so VS Code `1.90.0` could not be installed or run in this environment.
-- Result: the declared engine floor is recorded, but compatibility at the minimum version remains unverified. Microsoft's portable mode supports a separate data directory beside the extracted application; use that setup when the archive is available ([portable mode documentation](https://code.visualstudio.com/docs/setup/portable)).
-- Added a GitHub Actions integration check that launches VS Code 1.90.0, activates the extension, and checks that its main coaching command registers. The local runner could not resolve Microsoft's download host in this environment, so the first result will be available after the workflow runs in GitHub; this checks activation, not an interactive coaching request.
+- Microsoft's portable mode supports a separate data directory beside the extracted application ([portable mode documentation](https://code.visualstudio.com/docs/setup/portable)). The `@vscode/test-electron` check uses separate temporary user-data and extension directories instead.
+
+### Minimum VS Code activation follow-up (2026-12-04)
+
+- Ran the extension activation check using the official VS Code `1.90.0` Windows x64 archive. The extension loaded and registered `codeLearningCoach.ask` successfully. The check does not exercise an interactive coaching request.
+- Fixed the runner to quote workspace paths containing spaces and keep VS Code test data in a temporary profile. The local test passed with exit code `0`.
+- The pushed Ubuntu CI run failed at the compatibility step with exit code `1`; detailed logs were not accessible from the unauthenticated run view. The compatibility check now runs on `windows-latest`, matching the verified local platform, while the package build remains on Ubuntu. The Windows CI result is pending the next push.
 
 ## Decisions to revisit after the pilot
 
