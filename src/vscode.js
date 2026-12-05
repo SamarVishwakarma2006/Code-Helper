@@ -292,6 +292,12 @@ function activeLineRange(startLine, text) {
   return startLine === endLine ? `${startLine}` : `${startLine}–${endLine}`;
 }
 
+function upsertByHint(items, item) {
+  const index = items.findIndex((existing) => existing.afterHint === item.afterHint);
+  if (index === -1) items.push(item);
+  else items[index] = item;
+}
+
 function closeContextPicker() {
   contextPanel?.dispose();
   contextPanel = undefined;
@@ -357,9 +363,7 @@ async function generateHint(context, isNext, isReflection = false) {
           explanation: currentSession.pendingReflection,
           feedback: answer
         };
-        const previousReflection = currentSession.reflections.findIndex((item) => item.afterHint === reflection.afterHint);
-        if (previousReflection === -1) currentSession.reflections.push(reflection);
-        else currentSession.reflections[previousReflection] = reflection;
+        upsertByHint(currentSession.reflections, reflection);
         currentSession.pendingReflection = undefined;
       } else {
         currentSession.hints.push(answer);
@@ -449,9 +453,7 @@ async function reviewAttempt(context) {
       activeText: "",
       relatedFiles: []
     };
-    const previousAttempt = currentSession.attempts.findIndex((item) => item.afterHint === attempt.afterHint);
-    if (previousAttempt === -1) currentSession.attempts.push(attempt);
-    else currentSession.attempts[previousAttempt] = attempt;
+    upsertByHint(currentSession.attempts, attempt);
     currentSession.restrictedMode = true;
     await generateHint(context, true);
     return;
@@ -477,9 +479,7 @@ async function reviewAttempt(context) {
     activeText: chosen.includeActive ? activeText : "",
     relatedFiles: chosen.relatedFiles
   };
-  const previousAttempt = currentSession.attempts.findIndex((item) => item.afterHint === attempt.afterHint);
-  if (previousAttempt === -1) currentSession.attempts.push(attempt);
-  else currentSession.attempts[previousAttempt] = attempt;
+  upsertByHint(currentSession.attempts, attempt);
 
   currentSession.sources.push(
     ...(chosen.includeActive && activeUri ? [{ label: `${vscode.workspace.asRelativePath(activeUri)}:${activeLine}`, uri: activeUri, line: activeLine, text: activeText, reason: "Active editor content" }] : []),
