@@ -2,7 +2,7 @@
 
 **Status:** Rolling draft; Phase 1 desk research complete, product-specific learning impact unvalidated
 **Version:** 0.1  
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-05
 
 This roadmap is intentionally provisional. Phase 1 technical work and desk research are recorded below. Participant research was not conducted; audience fit and this product's learning impact remain assumptions. Phase 2 should begin with a small product-specific pilot before making learning claims.
 
@@ -102,3 +102,4 @@ Use evidence from real use to decide whether to remain an individual learning ex
 - **2026-12-03:** Checked the declared VS Code `^1.90.0` engine floor. The official VS Code 1.90.0 archive could not be obtained in this environment, so minimum-version runtime compatibility remains unverified; prior packaged checks used VS Code 1.146.0. See [Phase 2 MVP scope](PHASE-2-MVP-SCOPE.md).
 - **2026-12-03:** Added a GitHub Actions activation check against VS Code 1.90.0. The local run could not resolve Microsoft's download host; CI's first result is pending. See [Phase 2 MVP scope](PHASE-2-MVP-SCOPE.md).
 - **2026-12-04:** Verified extension activation on VS Code 1.90.0 Windows locally. The initial Ubuntu CI attempt failed without accessible step logs, so the automated minimum-version check now runs on Windows; its result is pending. See [Phase 2 MVP scope](PHASE-2-MVP-SCOPE.md).
+- **2026-12-05:** GitHub Actions run `43` passed the Windows VS Code 1.90.0 activation check and the Ubuntu package build for commit `4564b94`. This verifies extension activation and packaging, not a live coaching request. See [Phase 2 MVP scope](PHASE-2-MVP-SCOPE.md).

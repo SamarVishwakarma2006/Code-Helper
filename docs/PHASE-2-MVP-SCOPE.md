@@ -1,7 +1,7 @@
 # Phase 2 Step 1: MVP Scope and Pilot Measures
 
 **Status:** Scope draft  
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-05
 
 ## Goal
 
@@ -127,7 +127,7 @@ This dry run checked prompt-to-fixture consistency and form flow only. It provid
 
 - Ran the extension activation check using the official VS Code `1.90.0` Windows x64 archive. The extension loaded and registered `codeLearningCoach.ask` successfully. The check does not exercise an interactive coaching request.
 - Fixed the runner to quote workspace paths containing spaces and keep VS Code test data in a temporary profile. The local test passed with exit code `0`.
-- The pushed Ubuntu CI run failed at the compatibility step with exit code `1`; detailed logs were not accessible from the unauthenticated run view. The compatibility check now runs on `windows-latest`, matching the verified local platform, while the package build remains on Ubuntu. The Windows CI result is pending the next push.
+- The pushed Ubuntu CI run failed at the compatibility step with exit code `1`; detailed logs were not accessible from the unauthenticated run view. The compatibility check now runs on `windows-latest`, matching the verified local platform, while the package build remains on Ubuntu. GitHub Actions run `43` passed both jobs on 2026-12-05 (`4564b94`).
 
 ## Decisions to revisit after the pilot
 
