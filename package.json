@@ -23,17 +23,6 @@
       "description": "In Restricted Mode, the coach uses your typed question and attempts with the current session's coaching history; it does not read or send workspace files."
     }
   },
-  "activationEvents": [
-    "onCommand:codeLearningCoach.ask",
-    "onCommand:codeLearningCoach.nextHint",
-    "onCommand:codeLearningCoach.reviewAttempt",
-    "onCommand:codeLearningCoach.checkUnderstanding",
-    "onCommand:codeLearningCoach.clearSession",
-    "onCommand:codeLearningCoach.copyHostInfo",
-    "onCommand:codeLearningCoach.checkProvider",
-    "onCommand:codeLearningCoach.setApiKey",
-    "onCommand:codeLearningCoach.clearApiKey"
-  ],
   "contributes": {
     "commands": [
       {
