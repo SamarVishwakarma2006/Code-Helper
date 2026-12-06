@@ -118,11 +118,11 @@ Prioritize hosts where one adapter/package can serve users without code forks. B
 
 ### Initial compatibility assessment
 
-| Host family | Integration route | Current decision |
+| Host family | Integration route | Verification status |
 |---|---|---|
-| VS Code | VS Code Extension API | First prototype host. |
-| Cursor | VS Code extension APIs; third-party extensions are distributed through Open VSX. | First external host candidate. Verify package installation and required API behavior before claiming support. |
-| Antigravity IDE | Google documents its own IDE integrations; third-party extension compatibility needs separate confirmation. | Candidate, not verified. |
+| VS Code | VS Code Extension API | Baseline: package build and activation at the declared 1.90 minimum pass in CI. Local mock checks cover the coaching flow; provider quality and user impact remain unverified. |
+| Cursor | VS Code extension APIs; Open VSX or manual VSIX distribution. | Candidate: no installation or runtime check has been run in Cursor. Open VSX publication is pending publisher and license decisions. |
+| Antigravity IDE | VS Code-compatible extension package, if supported by the host. | The 0.1.0 VSIX appeared in an isolated CLI extension list; the activation check was blocked by sandbox file-access limits. Runtime compatibility is unverified. |
 | JetBrains IDEs | Native IntelliJ Platform plugin. | Separate adapter required. |
 | Zed | Native Zed extension surface. | Separate adapter required; its extension model and UI capabilities differ. |
 | Other editors | Native plugin API or a supported protocol, where it covers the required UX. | Evaluate individually. |
