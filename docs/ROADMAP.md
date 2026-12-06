@@ -75,6 +75,11 @@ Choose work based on MVP evidence. Candidates include:
 - Reuse the coaching core; fork behavior only when a platform limitation requires it.
 - Reassess whether any host requires a native integration or a separate distribution package.
 
+### Antigravity compatibility attempt (2026-12-06)
+
+- Packaged the VSIX and installed it through Antigravity's bundled CLI into a disposable profile; the isolated extension list showed `local-development.code-learning-coach@0.1.0`.
+- The activation smoke could not complete: the test launch was blocked when Antigravity tried to change its working directory to the installed application and write logs/cache outside the workspace. Runtime compatibility remains unverified.
+
 ## Phase 5 — Reassess product direction (provisional)
 
 Use evidence from real use to decide whether to remain an individual learning extension or expand into instructor workflows, onboarding to unfamiliar repositories, or another adjacent use case. Do not build classroom or team management until a specific user need is demonstrated.
