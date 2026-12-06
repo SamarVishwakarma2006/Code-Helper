@@ -172,10 +172,7 @@ async function askForHint(context) {
     attempts: [],
     reflections: [],
     restrictedMode: false,
-    sources: [
-      ...(chosen.includeActive && activeUri ? [{ label: `${vscode.workspace.asRelativePath(activeUri)}:${activeLine}`, uri: activeUri, line: activeLine, text: activeText, reason: "Active editor content" }] : []),
-      ...chosen.relatedFiles.map((file) => ({ label: `${file.path}:${file.line}`, uri: file.uri, line: file.line, text: file.text, reason: `Shared terms: ${file.matchedTerms.join(", ")}` }))
-    ],
+    sources: contextSources(chosen, activeUri, activeLine, activeText),
     hints: []
   };
   await generateHint(context, false);
@@ -224,6 +221,13 @@ function getEditorContext(editor) {
     activeLine: firstLine + 1,
     activeText: document.getText(range).slice(0, 12_000)
   };
+}
+
+function contextSources(chosen, activeUri, activeLine, activeText) {
+  return [
+    ...(chosen.includeActive && activeUri ? [{ label: `${vscode.workspace.asRelativePath(activeUri)}:${activeLine}`, uri: activeUri, line: activeLine, text: activeText, reason: "Active editor content" }] : []),
+    ...chosen.relatedFiles.map((file) => ({ label: `${file.path}:${file.line}`, uri: file.uri, line: file.line, text: file.text, reason: `Shared terms: ${file.matchedTerms.join(", ")}` }))
+  ];
 }
 
 async function confirmContext(activePath, activeLine, activeText, relatedFiles, providerLabel, requestContext = {}) {
@@ -481,10 +485,7 @@ async function reviewAttempt(context) {
   };
   upsertByHint(currentSession.attempts, attempt);
 
-  currentSession.sources.push(
-    ...(chosen.includeActive && activeUri ? [{ label: `${vscode.workspace.asRelativePath(activeUri)}:${activeLine}`, uri: activeUri, line: activeLine, text: activeText, reason: "Active editor content" }] : []),
-    ...chosen.relatedFiles.map((file) => ({ label: `${file.path}:${file.line}`, uri: file.uri, line: file.line, text: file.text, reason: `Shared terms: ${file.matchedTerms.join(", ")}` }))
-  );
+  currentSession.sources.push(...contextSources(chosen, activeUri, activeLine, activeText));
   currentSession.restrictedMode = false;
   await generateHint(context, true);
 }
