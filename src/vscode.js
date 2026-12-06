@@ -414,14 +414,19 @@ async function retryRequest(context) {
 }
 
 function clearSession() {
+  const hadSession = Boolean(session);
+  resetSession();
+  if (!hadSession) return;
+  vscode.window.showInformationMessage("The coaching session was cleared from memory.");
+}
+
+function resetSession() {
   sessionGeneration += 1;
   closeContextPicker();
-  if (!session) return;
   cancelActiveRequest();
   session = undefined;
   panel?.dispose();
   panel = undefined;
-  vscode.window.showInformationMessage("The coaching session was cleared from memory.");
 }
 
 function cancelActiveRequest() {
@@ -703,12 +708,7 @@ function escapeHtml(value) {
 }
 
 function deactivate() {
-  sessionGeneration += 1;
-  closeContextPicker();
-  cancelActiveRequest();
-  session = undefined;
-  panel?.dispose();
-  panel = undefined;
+  resetSession();
 }
 
 module.exports = { activate, deactivate };
