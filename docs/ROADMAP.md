@@ -69,6 +69,7 @@ Choose work based on MVP evidence. Candidates include:
 
 ## Phase 4 — Expand IDE coverage (provisional)
 
+- Verify whether the standalone Antigravity IDE accepts this third-party VS Code extension; Google's [IDE extension documentation](https://antigravity.google/docs/ide/extensions/) covers Antigravity's own integrations in other editors but does not establish third-party extension compatibility in the standalone IDE.
 - Verify the VS Code package in Cursor through its Open VSX distribution route, then add host adapters based on validated demand and available APIs.
 - Maintain a published compatibility/capability matrix and regression checks per host.
 - Reuse the coaching core; fork behavior only when a platform limitation requires it.
