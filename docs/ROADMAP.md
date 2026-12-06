@@ -70,7 +70,7 @@ Choose work based on MVP evidence. Candidates include:
 ## Phase 4 — Expand IDE coverage (provisional)
 
 - Verify whether the standalone Antigravity IDE accepts this third-party VS Code extension; Google's [IDE extension documentation](https://antigravity.google/docs/ide/extensions/) covers Antigravity's own integrations in other editors but does not establish third-party extension compatibility in the standalone IDE.
-- Verify the VS Code package in Cursor through its Open VSX distribution route, then add host adapters based on validated demand and available APIs.
+- For Cursor, publish to Open VSX after publisher and licensing are resolved, then verify marketplace discovery and runtime behavior. Cursor says its extension library uses Open VSX and also supports manual VSIX installation; distribution support alone does not establish host compatibility. [Cursor marketplace announcement](https://forum.cursor.com/t/extension-marketplace-changes-transition-to-openvsx/109138)
 - Maintain a published compatibility/capability matrix and regression checks per host.
 - Reuse the coaching core; fork behavior only when a platform limitation requires it.
 - Reassess whether any host requires a native integration or a separate distribution package.
