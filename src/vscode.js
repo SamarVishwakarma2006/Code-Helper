@@ -7,6 +7,7 @@ const CODE_GLOB = "**/*.{js,jsx,ts,tsx,mjs,cjs,py,java,go,rs,cs,cpp,c,h,html,css
 const EXCLUDED = "**/{node_modules,.git,dist,build,vendor,.next,.venv}/**";
 const MAX_ACTIVE_CONTEXT_CHARS = 12_000;
 const MAX_FILE_BYTES = 80_000;
+const MAX_TOTAL_READ_BYTES = 1_000_000;
 let session;
 let sessionGeneration = 0;
 let panel;
@@ -189,7 +190,7 @@ async function collectRelatedFiles(question, activeText, activePath) {
     if (uri.fsPath === activePath) continue;
     try {
       const data = await vscode.workspace.fs.readFile(uri);
-      if (data.byteLength > MAX_FILE_BYTES || bytesRead + data.byteLength > 1_000_000) continue;
+      if (data.byteLength > MAX_FILE_BYTES || bytesRead + data.byteLength > MAX_TOTAL_READ_BYTES) continue;
       bytesRead += data.byteLength;
       files.push({ path, uri, text: Buffer.from(data).toString("utf8") });
     } catch {
