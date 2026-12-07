@@ -9,6 +9,8 @@ const MAX_ACTIVE_CONTEXT_CHARS = 12_000;
 const MAX_FILES_TO_SCAN = 120;
 const MAX_FILE_BYTES = 80_000;
 const MAX_TOTAL_READ_BYTES = 1_000_000;
+const PROVIDER_CHECK_TIMEOUT_MS = 20_000;
+const COACHING_REQUEST_TIMEOUT_MS = 60_000;
 let session;
 let sessionGeneration = 0;
 let panel;
@@ -76,7 +78,7 @@ async function checkProvider(context) {
   const timeout = setTimeout(() => {
     timedOut = true;
     controller.abort();
-  }, 20_000);
+  }, PROVIDER_CHECK_TIMEOUT_MS);
   await vscode.window.withProgress({
     location: vscode.ProgressLocation.Notification,
     title: "Checking model connection…",
@@ -341,7 +343,7 @@ async function generateHint(context, isNext, isReflection = false) {
   const timeout = setTimeout(() => {
     timedOut = true;
     controller.abort();
-  }, 60_000);
+  }, COACHING_REQUEST_TIMEOUT_MS);
   showSession(context);
   await vscode.window.withProgress({
     location: vscode.ProgressLocation.Notification,
