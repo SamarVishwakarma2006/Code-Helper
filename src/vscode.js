@@ -6,6 +6,7 @@ const SECRET_KEY = "codeLearningCoach.apiKey";
 const CODE_GLOB = "**/*.{js,jsx,ts,tsx,mjs,cjs,py,java,go,rs,cs,cpp,c,h,html,css}";
 const EXCLUDED = "**/{node_modules,.git,dist,build,vendor,.next,.venv}/**";
 const MAX_ACTIVE_CONTEXT_CHARS = 12_000;
+const MAX_FILES_TO_SCAN = 120;
 const MAX_FILE_BYTES = 80_000;
 const MAX_TOTAL_READ_BYTES = 1_000_000;
 let session;
@@ -182,7 +183,7 @@ async function askForHint(context) {
 
 async function collectRelatedFiles(question, activeText, activePath) {
   const maxFiles = vscode.workspace.getConfiguration("codeLearningCoach").get("maxContextFiles", 3);
-  const uris = await vscode.workspace.findFiles(CODE_GLOB, EXCLUDED, 120);
+  const uris = await vscode.workspace.findFiles(CODE_GLOB, EXCLUDED, MAX_FILES_TO_SCAN);
   const files = [];
   let bytesRead = 0;
   for (const uri of uris) {
