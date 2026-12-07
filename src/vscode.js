@@ -5,6 +5,7 @@ const { buildMessages, buildReflectionMessages, rankRelatedFiles, requestHint, v
 const SECRET_KEY = "codeLearningCoach.apiKey";
 const CODE_GLOB = "**/*.{js,jsx,ts,tsx,mjs,cjs,py,java,go,rs,cs,cpp,c,h,html,css}";
 const EXCLUDED = "**/{node_modules,.git,dist,build,vendor,.next,.venv}/**";
+const MAX_ACTIVE_CONTEXT_CHARS = 12_000;
 const MAX_FILE_BYTES = 80_000;
 let session;
 let sessionGeneration = 0;
@@ -208,7 +209,7 @@ function getEditorContext(editor) {
       activePath: document.uri.fsPath,
       activeUri: document.uri,
       activeLine: activeLine + 1,
-      activeText: document.getText(selection).slice(0, 12_000)
+      activeText: document.getText(selection).slice(0, MAX_ACTIVE_CONTEXT_CHARS)
     };
   }
 
@@ -219,7 +220,7 @@ function getEditorContext(editor) {
     activePath: document.uri.fsPath,
     activeUri: document.uri,
     activeLine: firstLine + 1,
-    activeText: document.getText(range).slice(0, 12_000)
+    activeText: document.getText(range).slice(0, MAX_ACTIVE_CONTEXT_CHARS)
   };
 }
 
