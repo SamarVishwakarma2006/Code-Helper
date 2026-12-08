@@ -192,6 +192,8 @@ async function collectRelatedFiles(question, activeText, activePath) {
     const path = vscode.workspace.asRelativePath(uri);
     if (uri.fsPath === activePath) continue;
     try {
+      const stat = await vscode.workspace.fs.stat(uri);
+      if (stat.size > MAX_FILE_BYTES || bytesRead + stat.size > MAX_TOTAL_READ_BYTES) continue;
       const data = await vscode.workspace.fs.readFile(uri);
       if (data.byteLength > MAX_FILE_BYTES || bytesRead + data.byteLength > MAX_TOTAL_READ_BYTES) continue;
       bytesRead += data.byteLength;
