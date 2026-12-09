@@ -316,7 +316,7 @@ function closeContextPicker() {
 
 async function generateHint(context, isNext, isReflection = false) {
   if (!session) return;
-  if (session.requestPending || activeRequestController) {
+  if (requestInProgress()) {
     vscode.window.showInformationMessage("A coaching request is already in progress.");
     return;
   }
@@ -441,7 +441,15 @@ function cancelActiveRequest() {
   activeRequestController = undefined;
 }
 
+function requestInProgress() {
+  return Boolean(session?.requestPending || activeRequestController);
+}
+
 async function reviewAttempt(context) {
+  if (requestInProgress()) {
+    vscode.window.showInformationMessage("Wait for the current coaching response to finish first.");
+    return;
+  }
   if (!session?.hints.length) {
     vscode.window.showInformationMessage("Ask for a hint before sharing your attempt.");
     return;
@@ -503,7 +511,7 @@ async function reviewAttempt(context) {
 }
 
 async function checkUnderstanding(context) {
-  if (activeRequestController) {
+  if (requestInProgress()) {
     vscode.window.showInformationMessage("Wait for the current coaching response to finish first.");
     return;
   }
