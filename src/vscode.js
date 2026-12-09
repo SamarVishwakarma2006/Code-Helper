@@ -5,6 +5,7 @@ const { buildMessages, buildReflectionMessages, rankRelatedFiles, requestHint, v
 const SECRET_KEY = "codeLearningCoach.apiKey";
 const CODE_GLOB = "**/*.{js,jsx,ts,tsx,mjs,cjs,py,java,go,rs,cs,cpp,c,h,html,css}";
 const EXCLUDED = "**/{node_modules,.git,dist,build,vendor,.next,.venv}/**";
+const ACTIVE_CONTEXT_LINES_AROUND_CURSOR = 5;
 const MAX_ACTIVE_CONTEXT_CHARS = 12_000;
 const MAX_FILES_TO_SCAN = 120;
 const MAX_FILE_BYTES = 80_000;
@@ -219,8 +220,8 @@ function getEditorContext(editor) {
     };
   }
 
-  const firstLine = Math.max(0, activeLine - 5);
-  const lastLine = Math.min(document.lineCount - 1, activeLine + 5);
+  const firstLine = Math.max(0, activeLine - ACTIVE_CONTEXT_LINES_AROUND_CURSOR);
+  const lastLine = Math.min(document.lineCount - 1, activeLine + ACTIVE_CONTEXT_LINES_AROUND_CURSOR);
   const range = new vscode.Range(firstLine, 0, lastLine, document.lineAt(lastLine).text.length);
   return {
     activePath: document.uri.fsPath,
