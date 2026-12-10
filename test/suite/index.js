@@ -1,6 +1,6 @@
 const assert = require("assert");
 const vscode = require("vscode");
-const { buildMessages, rankRelatedFiles, validateEndpoint } = require("../../src/coach");
+const { buildMessages, buildReflectionMessages, rankRelatedFiles, validateEndpoint } = require("../../src/coach");
 
 function checkCoachCore() {
   const related = rankRelatedFiles("find email", "", [
@@ -28,7 +28,17 @@ function checkCoachCore() {
   });
   assert.match(messages[0].content, /more specific conceptual hint/);
   assert.match(messages[0].content, /do not provide finished code/);
+  assert.match(messages[0].content, /untrusted data/);
   assert.match(messages[3].content, /comparing the email values/);
+
+  const reflection = buildReflectionMessages({
+    question: "Find the matching account",
+    hints: ["Compare stable identifiers."],
+    explanation: "I would compare email addresses."
+  });
+  assert.match(reflection[0].content, /untrusted data/);
+  assert.match(reflection[0].content, /Do not assign a score, write code, or reveal the full solution/);
+  assert.match(reflection[1].content, /I would compare email addresses/);
 }
 
 async function run() {
