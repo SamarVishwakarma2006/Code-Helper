@@ -1,6 +1,6 @@
 const assert = require("assert");
 const vscode = require("vscode");
-const { rankRelatedFiles, validateEndpoint } = require("../../src/coach");
+const { buildMessages, rankRelatedFiles, validateEndpoint } = require("../../src/coach");
 
 function checkCoachCore() {
   const related = rankRelatedFiles("find email", "", [
@@ -16,6 +16,19 @@ function checkCoachCore() {
   assert.strictEqual(validateEndpoint("http://localhost:4312/v1/chat").hostname, "localhost");
   assert.throws(() => validateEndpoint("http://example.com"), /HTTPS/);
   assert.throws(() => validateEndpoint("https://user:secret@example.com"), /credentials/);
+
+  const messages = buildMessages({
+    question: "How should I find the matching account?",
+    activePath: "src/accounts.js",
+    activeLine: 4,
+    activeText: "",
+    relatedFiles: [],
+    previousHints: ["What data identifies an account?"],
+    attempts: [{ afterHint: 1, reasoning: "I tried comparing the email values.", activePath: "src/accounts.js", activeLine: 4, activeText: "", relatedFiles: [] }]
+  });
+  assert.match(messages[0].content, /more specific conceptual hint/);
+  assert.match(messages[0].content, /do not provide finished code/);
+  assert.match(messages[3].content, /comparing the email values/);
 }
 
 async function run() {
