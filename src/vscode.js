@@ -27,8 +27,9 @@ function activate(context) {
         password: true,
         ignoreFocusOut: true
       });
-      if (value) {
-        await context.secrets.store(SECRET_KEY, value);
+      const apiKey = value?.trim();
+      if (apiKey) {
+        await context.secrets.store(SECRET_KEY, apiKey);
         vscode.window.showInformationMessage("Model API key saved in editor secret storage.");
       }
     }),
