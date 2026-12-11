@@ -39,6 +39,18 @@ function checkCoachCore() {
   assert.match(reflection[0].content, /untrusted data/);
   assert.match(reflection[0].content, /Do not assign a score, write code, or reveal the full solution/);
   assert.match(reflection[1].content, /I would compare email addresses/);
+
+  const finalHint = buildMessages({
+    question: "How should I find the matching account?",
+    activePath: "src/accounts.js",
+    activeLine: 4,
+    activeText: "",
+    relatedFiles: [],
+    previousHints: ["Hint one", "Hint two"],
+    attempts: []
+  });
+  assert.match(finalHint[0].content, /language-neutral pseudocode/);
+  assert.match(finalHint[0].content, /complete implementation, drop-in code block, or patch/);
 }
 
 async function run() {
