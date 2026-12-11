@@ -219,7 +219,7 @@ function getEditorContext(editor) {
       activePath: document.uri.fsPath,
       activeUri: document.uri,
       activeLine: activeLine + 1,
-      activeText: document.getText(selection).slice(0, MAX_ACTIVE_CONTEXT_CHARS)
+      activeText: limitActiveContext(document.getText(selection))
     };
   }
 
@@ -230,8 +230,14 @@ function getEditorContext(editor) {
     activePath: document.uri.fsPath,
     activeUri: document.uri,
     activeLine: firstLine + 1,
-    activeText: document.getText(range).slice(0, MAX_ACTIVE_CONTEXT_CHARS)
+    activeText: limitActiveContext(document.getText(range))
   };
+}
+
+function limitActiveContext(text) {
+  if (text.length <= MAX_ACTIVE_CONTEXT_CHARS) return text;
+  const marker = "\n… [context truncated]";
+  return `${text.slice(0, MAX_ACTIVE_CONTEXT_CHARS - marker.length)}${marker}`;
 }
 
 function contextSources(chosen, activeUri, activeLine, activeText) {
