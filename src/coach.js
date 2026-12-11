@@ -186,7 +186,13 @@ async function requestHint({ endpoint, model, apiKey, messages, signal }) {
     const detail = (await response.text()).slice(0, 500);
     throw new Error(`Model request failed (${response.status}): ${detail}`);
   }
-  const payload = await response.json();
+  let payload;
+  try {
+    payload = await response.json();
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    throw new Error("The configured endpoint returned invalid JSON. Check that it supports OpenAI-compatible chat completions.");
+  }
   const answer = payload.choices?.[0]?.message?.content;
   if (typeof answer !== "string" || !answer.trim()) {
     throw new Error("The configured endpoint returned no assistant message.");

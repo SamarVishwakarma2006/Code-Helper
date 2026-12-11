@@ -76,6 +76,12 @@ async function checkProviderRequest() {
       requestHint({ endpoint: "https://models.example/v1/chat/completions", model: "coach-model", messages: [] }),
       /redirected the request/
     );
+
+    globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => { throw new SyntaxError("Unexpected token"); } });
+    await assert.rejects(
+      requestHint({ endpoint: "https://models.example/v1/chat/completions", model: "coach-model", messages: [] }),
+      /invalid JSON.*OpenAI-compatible chat completions/
+    );
   } finally {
     globalThis.fetch = originalFetch;
   }
