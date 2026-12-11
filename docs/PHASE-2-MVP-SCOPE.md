@@ -69,7 +69,7 @@ Before inviting pilot users:
 
 ## Initial implementation read-through (2026-12-01)
 
-- The manifest declares VS Code `^1.90.0`, the repository has an Extension Development Host launch configuration, and GitHub Actions packages a VSIX. The source-loaded extension was exercised in a live Extension Development Host, and the packaged VSIX was installed in VS Code `1.146.0`; testing the declared minimum version remains open.
+- The manifest declares VS Code `^1.90.0`, the repository has an Extension Development Host launch configuration, and GitHub Actions packages a VSIX. The source-loaded extension was exercised in a live Extension Development Host, and the packaged VSIX was installed in VS Code `1.146.0`. VS Code `1.90.0` activation was later verified locally and in GitHub Actions; this confirms activation at the declared minimum, not interactive provider behavior.
 - Local mock smoke tests exercised the question, context confirmation, first hint, retry, later-hint, attempt-review, and self-explanation paths. All model responses were canned, so response quality remains unvalidated.
 - A static source scan found no workspace write/delete, command execution, or telemetry calls. Workspace reads are initiated by a coaching request, and selected context is shown for confirmation before it is sent.
 - The read-through found that related excerpts were limited by line count but not character count. The ranker now caps each related excerpt at 4,000 characters and each shared-term explanation at 12 entries; both new questions and attempt reviews use this ranker.
