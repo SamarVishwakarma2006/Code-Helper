@@ -1,6 +1,6 @@
 const assert = require("assert");
 const vscode = require("vscode");
-const { buildMessages, buildReflectionMessages, rankRelatedFiles, validateEndpoint } = require("../../src/coach");
+const { buildMessages, buildReflectionMessages, rankRelatedFiles, requestHint, validateEndpoint } = require("../../src/coach");
 
 function checkCoachCore() {
   const related = rankRelatedFiles("find email", "", [
@@ -53,8 +53,37 @@ function checkCoachCore() {
   assert.match(finalHint[0].content, /complete implementation, drop-in code block, or patch/);
 }
 
+async function checkProviderRequest() {
+  const originalFetch = globalThis.fetch;
+  let request;
+  try {
+    globalThis.fetch = async (_endpoint, options) => {
+      request = options;
+      return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: "A useful hint" } }] }) };
+    };
+    assert.strictEqual(await requestHint({
+      endpoint: "https://models.example/v1/chat/completions",
+      model: "coach-model",
+      apiKey: "test-secret",
+      messages: [{ role: "user", content: "Help me reason this out." }]
+    }), "A useful hint");
+    assert.strictEqual(request.redirect, "manual");
+    assert.strictEqual(request.headers.Authorization, "Bearer test-secret");
+    assert.strictEqual(JSON.parse(request.body).model, "coach-model");
+
+    globalThis.fetch = async () => ({ ok: false, status: 302 });
+    await assert.rejects(
+      requestHint({ endpoint: "https://models.example/v1/chat/completions", model: "coach-model", messages: [] }),
+      /redirected the request/
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+}
+
 async function run() {
   checkCoachCore();
+  await checkProviderRequest();
 
   const extension = vscode.extensions.getExtension("local-development.code-learning-coach");
   assert.ok(extension, "The extension should be discoverable by its manifest ID.");
