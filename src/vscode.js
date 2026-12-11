@@ -7,6 +7,7 @@ const CODE_GLOB = "**/*.{js,jsx,ts,tsx,mjs,cjs,py,java,go,rs,cs,cpp,c,h,html,css
 const EXCLUDED = "**/{node_modules,.git,dist,build,vendor,.next,.venv}/**";
 const ACTIVE_CONTEXT_LINES_AROUND_CURSOR = 5;
 const MAX_ACTIVE_CONTEXT_CHARS = 12_000;
+const MAX_LEARNER_INPUT_CHARS = 4_000;
 const MAX_FILES_TO_SCAN = 120;
 const MAX_FILE_BYTES = 80_000;
 const MAX_TOTAL_READ_BYTES = 1_000_000;
@@ -136,6 +137,7 @@ async function askForHint(context) {
   const question = await vscode.window.showInputBox({
     title: "What are you working on?",
     prompt: "Describe the task or confusion. The coach will give a hint, not write the solution.",
+    validateInput: (value) => value.length > MAX_LEARNER_INPUT_CHARS ? "Keep the question under 4,000 characters." : undefined,
     ignoreFocusOut: true
   });
   if (!question?.trim() || generation !== sessionGeneration) return;
@@ -465,6 +467,7 @@ async function reviewAttempt(context) {
   const reasoning = await vscode.window.showInputBox({
     title: "What did you try?",
     prompt: "Describe your change or what you expected to happen.",
+    validateInput: (value) => value.length > MAX_LEARNER_INPUT_CHARS ? "Keep your attempt under 4,000 characters." : undefined,
     ignoreFocusOut: true
   });
   if (!reasoning?.trim() || session !== currentSession) return;
@@ -525,6 +528,7 @@ async function checkUnderstanding(context) {
   const explanation = await vscode.window.showInputBox({
     title: "Explain the idea in your own words",
     prompt: "A short explanation is enough. The coach will respond with feedback, not a grade.",
+    validateInput: (value) => value.length > MAX_LEARNER_INPUT_CHARS ? "Keep your explanation under 4,000 characters." : undefined,
     ignoreFocusOut: true
   });
   if (!explanation?.trim() || session !== currentSession) return;
