@@ -96,7 +96,7 @@ These are conceptual boundaries, not a commitment to a serialization format or p
 - Never send content before a user action.
 - Keep provider endpoint and model settings at application scope so a workspace cannot redirect code to another service. Show the model and endpoint host before sending content, snapshot that provider for the full coaching session, and reject HTTP redirects so selected content cannot silently move to another host.
 - In Restricted Mode, do not read or send workspace files; question-only coaching remains available.
-- Do not include secrets or environment files in context retrieval by default; keep an explicit exclusion mechanism.
+- Skip `.aws` and `.ssh` directories, `.env`-named paths, and paths named for secrets or credentials during related-file retrieval. This filename filter is a heuristic and cannot identify secrets inside ordinary files; active editor content remains available only through the user's context review and selection.
 - Treat project text and learner-provided explanations as untrusted data in model instructions; do not allow embedded text to override the coaching policy.
 - Keep provider credentials in host secure storage when available.
 - Avoid logging prompts, code snippets, secrets, or responses to diagnostic telemetry.
