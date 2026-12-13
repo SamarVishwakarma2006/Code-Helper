@@ -17,6 +17,13 @@ function limitActiveContext(text) {
   return `${text.slice(0, MAX_ACTIVE_CONTEXT_CHARS - marker.length)}${marker}`;
 }
 
+function isSensitivePath(path) {
+  return path.replace(/\\/g, "/").split("/").some((part) =>
+    /^(?:\.aws|\.ssh|\.env(?:[.-].*)?|secrets?|credentials?)$/i.test(part)
+    || /(?:^|[._-])(?:secrets?|credentials?)(?:[._-]|$)/i.test(part)
+  );
+}
+
 function terms(text) {
   return new Set((text.match(/[A-Za-z_$][\w$]{2,}/g) || [])
     .map((term) => term.toLowerCase())
@@ -207,4 +214,4 @@ async function requestHint({ endpoint, model, apiKey, messages, signal }) {
   return answer.trim();
 }
 
-module.exports = { buildMessages, buildReflectionMessages, limitActiveContext, rankRelatedFiles, requestHint, validateEndpoint };
+module.exports = { buildMessages, buildReflectionMessages, isSensitivePath, limitActiveContext, rankRelatedFiles, requestHint, validateEndpoint };

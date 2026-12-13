@@ -1,6 +1,6 @@
 const vscode = require("vscode");
 const crypto = require("crypto");
-const { buildMessages, buildReflectionMessages, limitActiveContext, rankRelatedFiles, requestHint, validateEndpoint } = require("./coach");
+const { buildMessages, buildReflectionMessages, isSensitivePath, limitActiveContext, rankRelatedFiles, requestHint, validateEndpoint } = require("./coach");
 
 const SECRET_KEY = "codeLearningCoach.apiKey";
 const CODE_GLOB = "**/*.{js,jsx,ts,tsx,mjs,cjs,py,java,go,rs,cs,cpp,c,h,html,css}";
@@ -193,7 +193,7 @@ async function collectRelatedFiles(question, activeText, activePath) {
   let bytesRead = 0;
   for (const uri of uris) {
     const path = vscode.workspace.asRelativePath(uri);
-    if (uri.fsPath === activePath) continue;
+    if (uri.fsPath === activePath || isSensitivePath(path)) continue;
     try {
       const stat = await vscode.workspace.fs.stat(uri);
       if (stat.size > MAX_FILE_BYTES || bytesRead + stat.size > MAX_TOTAL_READ_BYTES) continue;

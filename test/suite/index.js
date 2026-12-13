@@ -1,11 +1,15 @@
 const assert = require("assert");
 const vscode = require("vscode");
-const { buildMessages, buildReflectionMessages, limitActiveContext, rankRelatedFiles, requestHint, validateEndpoint } = require("../../src/coach");
+const { buildMessages, buildReflectionMessages, isSensitivePath, limitActiveContext, rankRelatedFiles, requestHint, validateEndpoint } = require("../../src/coach");
 
 function checkCoachCore() {
   const shortened = limitActiveContext("x".repeat(12_001));
   assert.strictEqual(shortened.length, 12_000);
   assert.ok(shortened.endsWith("[context truncated]"));
+  assert.ok(isSensitivePath(".aws/scripts/config.js"));
+  assert.ok(isSensitivePath("src/api_credentials.ts"));
+  assert.ok(isSensitivePath("src/.env.local.js"));
+  assert.ok(!isSensitivePath("src/secretary.js"));
 
   const related = rankRelatedFiles("find email", "", [
     { path: "src/accounts.js", text: "email ".repeat(1_000) },
