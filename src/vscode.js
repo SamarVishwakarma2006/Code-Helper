@@ -1,12 +1,11 @@
 const vscode = require("vscode");
 const crypto = require("crypto");
-const { buildMessages, buildReflectionMessages, rankRelatedFiles, requestHint, validateEndpoint } = require("./coach");
+const { buildMessages, buildReflectionMessages, limitActiveContext, rankRelatedFiles, requestHint, validateEndpoint } = require("./coach");
 
 const SECRET_KEY = "codeLearningCoach.apiKey";
 const CODE_GLOB = "**/*.{js,jsx,ts,tsx,mjs,cjs,py,java,go,rs,cs,cpp,c,h,html,css}";
 const EXCLUDED = "**/{node_modules,.git,dist,build,vendor,.next,.venv}/**";
 const ACTIVE_CONTEXT_LINES_AROUND_CURSOR = 5;
-const MAX_ACTIVE_CONTEXT_CHARS = 12_000;
 const MAX_LEARNER_INPUT_CHARS = 4_000;
 const MAX_FILES_TO_SCAN = 120;
 const MAX_FILE_BYTES = 80_000;
@@ -232,12 +231,6 @@ function getEditorContext(editor) {
     activeLine: firstLine + 1,
     activeText: limitActiveContext(document.getText(range))
   };
-}
-
-function limitActiveContext(text) {
-  if (text.length <= MAX_ACTIVE_CONTEXT_CHARS) return text;
-  const marker = "\n… [context truncated]";
-  return `${text.slice(0, MAX_ACTIVE_CONTEXT_CHARS - marker.length)}${marker}`;
 }
 
 function contextSources(chosen, activeUri, activeLine, activeText) {

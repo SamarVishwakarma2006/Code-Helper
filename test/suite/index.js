@@ -1,8 +1,12 @@
 const assert = require("assert");
 const vscode = require("vscode");
-const { buildMessages, buildReflectionMessages, rankRelatedFiles, requestHint, validateEndpoint } = require("../../src/coach");
+const { buildMessages, buildReflectionMessages, limitActiveContext, rankRelatedFiles, requestHint, validateEndpoint } = require("../../src/coach");
 
 function checkCoachCore() {
+  const shortened = limitActiveContext("x".repeat(12_001));
+  assert.strictEqual(shortened.length, 12_000);
+  assert.ok(shortened.endsWith("[context truncated]"));
+
   const related = rankRelatedFiles("find email", "", [
     { path: "src/accounts.js", text: "email ".repeat(1_000) },
     { path: "src/countTasks.js", text: "function countTasks(tasks) { return tasks.length; }" }
