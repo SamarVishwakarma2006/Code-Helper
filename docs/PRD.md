@@ -57,7 +57,7 @@ The product hypothesis is that users will learn and retain more when help is con
 - Task context assembled from the current selection, active file, and a small set of user-approved related files.
 - A graduated help flow: guiding question, conceptual hint, more specific hint, then an explanation or pseudocode. Do not provide a complete patch as the default response.
 - Project pattern recall that links to source locations and explains why they may be relevant.
-- Clear controls to inspect and limit the context sent to a model, plus a way to clear the active in-memory session. Long-term learning history is out of scope for the MVP.
+- Clear controls to inspect and limit the context sent to a model. Bound learner questions, attempts, explanations, and active-code excerpts; visibly mark shortened code. Provide a way to clear the active in-memory session. Long-term learning history is out of scope for the MVP.
 - Provider boundary so the coaching core is not coupled to a single model vendor.
 - Visible error, loading, and “not enough context” states.
 
