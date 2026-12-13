@@ -27,6 +27,8 @@ GitHub Actions also builds the VSIX on pushes and pull requests and keeps the wo
 
 The model endpoint must support the OpenAI chat-completions request and response shape. Remote endpoints must use HTTPS; HTTP is accepted only for localhost. The extension shows the model and endpoint host before sending context, keeps that provider fixed for the session, and will not follow endpoint redirects. The API key is stored through VS Code secret storage.
 
+Related-code search skips `.aws`, `.ssh`, `.brud`, `.codex`, and `.agents` directories, `.env`-named paths, and paths named for secrets or credentials. These filename filters cannot detect secret values stored in ordinary source files, so review every excerpt before sending it.
+
 In an untrusted workspace, the coach does not read project files. It sends your typed question or attempt along with the current session's coaching history, and shows a Restricted Mode notice.
 
 ## Commands
