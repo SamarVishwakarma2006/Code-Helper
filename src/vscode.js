@@ -4,7 +4,7 @@ const { buildMessages, buildReflectionMessages, isSensitivePath, limitActiveCont
 
 const SECRET_KEY = "codeLearningCoach.apiKey";
 const CODE_GLOB = "**/*.{js,jsx,ts,tsx,mjs,cjs,py,java,go,rs,cs,cpp,c,h,html,css}";
-const EXCLUDED = "**/{node_modules,.git,dist,build,vendor,.next,.venv}/**";
+const EXCLUDED = "**/{node_modules,.git,dist,build,vendor,.next,.venv,.brud,.codex,.agents}/**";
 const ACTIVE_CONTEXT_LINES_AROUND_CURSOR = 5;
 const MAX_LEARNER_INPUT_CHARS = 4_000;
 const MAX_FILES_TO_SCAN = 120;
