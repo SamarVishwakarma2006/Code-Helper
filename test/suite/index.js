@@ -78,6 +78,7 @@ async function checkProviderRequest() {
     assert.strictEqual(request.redirect, "manual");
     assert.strictEqual(request.headers.Authorization, "Bearer test-secret");
     assert.strictEqual(JSON.parse(request.body).model, "coach-model");
+    assert.strictEqual(JSON.parse(request.body).max_tokens, 512);
 
     globalThis.fetch = async () => ({ ok: false, status: 302 });
     await assert.rejects(

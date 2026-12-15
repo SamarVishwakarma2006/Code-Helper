@@ -10,6 +10,7 @@ const MAX_ACTIVE_CONTEXT_CHARS = 12_000;
 // ponytail: 4k per related excerpt bounds long lines; raise only if pilots show useful context is being clipped.
 const MAX_RELATED_EXCERPT_CHARS = 4_000;
 const MAX_RELATED_MATCHED_TERMS = 12;
+const MAX_RESPONSE_TOKENS = 512;
 
 function limitActiveContext(text) {
   if (text.length <= MAX_ACTIVE_CONTEXT_CHARS) return text;
@@ -190,7 +191,7 @@ async function requestHint({ endpoint, model, apiKey, messages, signal }) {
       "Content-Type": "application/json",
       ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {})
     },
-    body: JSON.stringify({ model, messages, temperature: 0.3 }),
+    body: JSON.stringify({ model, messages, temperature: 0.3, max_tokens: MAX_RESPONSE_TOKENS }),
     signal
   });
   if (response.status >= 300 && response.status < 400) {
