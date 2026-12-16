@@ -2,7 +2,7 @@
 
 **Status:** Initial proposal  
 **Version:** 0.1  
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-16
 
 ## 1. Goal
 
@@ -121,8 +121,9 @@ Prioritize hosts where one adapter/package can serve users without code forks. B
 | Host family | Integration route | Verification status |
 |---|---|---|
 | VS Code | VS Code Extension API | Baseline: package build and activation at the declared 1.90 minimum pass in CI. Local mock checks cover the coaching flow; provider quality and user impact remain unverified. |
-| Cursor | VS Code extension APIs; Open VSX or manual VSIX distribution. | Candidate: no installation or runtime check has been run in Cursor. Open VSX publication is pending publisher and license decisions. |
-| Antigravity IDE | VS Code-compatible extension package, if supported by the host. | The 0.1.0 VSIX appeared in an isolated CLI extension list; the activation check was blocked by sandbox file-access limits. Runtime compatibility is unverified. |
+| Cursor | VS Code APIs; Open VSX marketplace or local VSIX install. | Candidate: no installation or runtime check has been run in Cursor. Open VSX publication is pending publisher and license decisions. |
+| Windsurf | Candidate VS Code extension host; confirm the current distribution route and supported APIs. | No installation or runtime check has been run. Do not infer compatibility from VS Code API similarity. |
+| Antigravity IDE | Standalone agent IDE; third-party VS Code extension route not established. | The 0.1.0 VSIX appeared in an isolated CLI extension list; activation was blocked by sandbox file-access limits. Runtime compatibility is unverified. Google's IDE docs describe its own editor integrations and ACP connections, not support for this third-party extension in the standalone IDE. |
 | JetBrains IDEs | Native IntelliJ Platform plugin. | Separate adapter required. |
 | Zed | Native Zed extension surface. | Separate adapter required; its extension model and UI capabilities differ. |
 | Other editors | Native plugin API or a supported protocol, where it covers the required UX. | Evaluate individually. |
@@ -133,7 +134,7 @@ The implementation therefore shares the coaching logic and keeps editor access i
 
 The `Copy Host Compatibility Report` command records the editor name/version and booleans for the APIs this adapter needs. It contains no workspace details, is copied only on request, and is never uploaded.
 
-Cursor is the first external host candidate because its documentation says it uses Open VSX for third-party extensions and supports many, but not all, VS Code extensions. Antigravity's published integration list describes Google's own integrations and is not treated as proof that this third-party extension works there.
+Cursor's extension library uses Open VSX and permits local VSIX installation, but availability does not guarantee API compatibility. Windsurf also needs its distribution route, terms, and runtime checked before support can be claimed. Antigravity's published integration list describes Google's own integrations and ACP connections; it is not proof that this third-party extension works in the standalone IDE.
 
 The repository can produce a local VSIX with the official `@vscode/vsce` packager. Cursor documents installing local VSIX files, so the first host check can use the package directly without publishing to a marketplace. This verifies installation/runtime only when actually run in Cursor.
 
@@ -172,4 +173,4 @@ This is a technical spike. The related-file ranker is intentionally simple; it s
 - [IntelliJ Platform Plugin SDK](https://plugins.jetbrains.com/docs/intellij/developing-plugins.html)
 - [Zed extension development](https://zed.dev/docs/extensions/developing-extensions)
 - [Agent Client Protocol](https://github.com/agentclientprotocol/agent-client-protocol/)
-- [Cursor extension support](https://prod.cursor.com/help/customization/extensions)
+- [Cursor marketplace transition to Open VSX](https://forum.cursor.com/t/extension-marketplace-changes-transition-to-openvsx/109138)

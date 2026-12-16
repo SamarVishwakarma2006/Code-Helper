@@ -6,7 +6,8 @@ A read-only coding coach prototype. It gives the learner a graduated hint, can p
 
 - **VS Code:** prototype targets the VS Code Extension API.
 - **Cursor:** first external compatibility candidate; package and runtime compatibility are not yet verified.
-- **Other VS Code-derived agent IDEs:** compatibility is not yet verified per host.
+- **Windsurf:** compatibility and distribution route are not yet verified.
+- **Antigravity standalone IDE:** third-party extension compatibility is not yet verified; its documented integrations cover Google's own extensions and ACP connections.
 - **JetBrains, Zed, and other IDEs:** require separate native adapters; not supported by this prototype yet.
 
 See [the architecture and compatibility notes](docs/ARCHITECTURE.md) and [current Phase 1 decisions](docs/PHASE-1-RESULTS.md).

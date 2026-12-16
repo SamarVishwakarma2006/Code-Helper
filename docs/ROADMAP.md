@@ -2,7 +2,7 @@
 
 **Status:** Rolling draft; Phase 1 desk research complete, product-specific learning impact unvalidated
 **Version:** 0.1  
-**Last updated:** 2026-12-05
+**Last updated:** 2026-12-16
 
 This roadmap is intentionally provisional. Phase 1 technical work and desk research are recorded below. Participant research was not conducted; audience fit and this product's learning impact remain assumptions. Phase 2 should begin with a small product-specific pilot before making learning claims.
 
@@ -71,6 +71,7 @@ Choose work based on MVP evidence. Candidates include:
 
 - Verify whether the standalone Antigravity IDE accepts this third-party VS Code extension; Google's [IDE extension documentation](https://antigravity.google/docs/ide/extensions/) covers Antigravity's own integrations in other editors but does not establish third-party extension compatibility in the standalone IDE.
 - For Cursor, publish to Open VSX after publisher and licensing are resolved, then verify marketplace discovery and runtime behavior. Cursor says its extension library uses Open VSX and also supports manual VSIX installation; distribution support alone does not establish host compatibility. [Cursor marketplace announcement](https://forum.cursor.com/t/extension-marketplace-changes-transition-to-openvsx/109138)
+- Evaluate Windsurf by confirming its current third-party extension distribution route and applicable terms, then test installation, activation, secure storage, webviews, and workspace file access before claiming support.
 - Maintain a published compatibility/capability matrix and regression checks per host.
 - Reuse the coaching core; fork behavior only when a platform limitation requires it.
 - Reassess whether any host requires a native integration or a separate distribution package.
