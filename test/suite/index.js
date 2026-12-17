@@ -80,6 +80,9 @@ async function checkProviderRequest() {
     assert.strictEqual(JSON.parse(request.body).model, "coach-model");
     assert.strictEqual(JSON.parse(request.body).max_tokens, 512);
 
+    await requestHint({ endpoint: "https://models.example/v1/chat/completions", model: "coach-model", messages: [], maxTokens: 8 });
+    assert.strictEqual(JSON.parse(request.body).max_tokens, 8);
+
     globalThis.fetch = async () => ({ ok: false, status: 302 });
     await assert.rejects(
       requestHint({ endpoint: "https://models.example/v1/chat/completions", model: "coach-model", messages: [] }),

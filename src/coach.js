@@ -182,7 +182,7 @@ function validateEndpoint(endpoint) {
   return url;
 }
 
-async function requestHint({ endpoint, model, apiKey, messages, signal }) {
+async function requestHint({ endpoint, model, apiKey, messages, signal, maxTokens = MAX_RESPONSE_TOKENS }) {
   validateEndpoint(endpoint);
   const response = await fetch(endpoint, {
     method: "POST",
@@ -191,7 +191,7 @@ async function requestHint({ endpoint, model, apiKey, messages, signal }) {
       "Content-Type": "application/json",
       ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {})
     },
-    body: JSON.stringify({ model, messages, temperature: 0.3, max_tokens: MAX_RESPONSE_TOKENS }),
+    body: JSON.stringify({ model, messages, temperature: 0.3, max_tokens: maxTokens }),
     signal
   });
   if (response.status >= 300 && response.status < 400) {

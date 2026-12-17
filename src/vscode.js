@@ -92,6 +92,7 @@ async function checkProvider(context) {
         endpoint: provider.endpoint,
         model: provider.model,
         apiKey: await context.secrets.get(SECRET_KEY),
+        maxTokens: 8,
         messages: [
           { role: "system", content: "Reply with the single word OK." },
           { role: "user", content: "Check connection." }
