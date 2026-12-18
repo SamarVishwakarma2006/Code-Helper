@@ -26,6 +26,8 @@ To create a local installable package, run `npm run package:vsix`. In a VS Code-
 
 GitHub Actions also builds the VSIX on pushes and pull requests and keeps the workflow artifact for 14 days.
 
+For an installed IDE with a VS Code compatible CLI, check whether it accepts the local package in a temporary profile. For example, after packaging, run `./scripts/check-host-install.ps1 -HostCli cursor -VsixPath ./code-learning-coach-0.1.0.vsix` in PowerShell. Supply the CLI executable path if it is not on PATH. This checks installation and listing only. Activation and the coaching flow still need a host check.
+
 The model endpoint must support the OpenAI chat-completions request and response shape. Remote endpoints must use HTTPS; HTTP is accepted only for localhost. The extension shows the model and endpoint host before sending context, keeps that provider fixed for the session, and will not follow endpoint redirects. The API key is stored through VS Code secret storage.
 
 Related-code search skips `.aws`, `.ssh`, `.brud`, `.codex`, and `.agents` directories, `.env`-named paths, and paths named for secrets or credentials. These filename filters cannot detect secret values stored in ordinary source files, so review every excerpt before sending it.
