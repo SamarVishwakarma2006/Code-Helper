@@ -54,10 +54,15 @@ async function copyHostInfo(context) {
     ui: vscode.env.uiKind === vscode.UIKind.Web ? "web" : "desktop",
     extensionHost: vscode.env.appHost,
     capabilities: {
+      commands: typeof vscode.commands?.registerCommand === "function",
+      inputBox: typeof vscode.window.showInputBox === "function",
+      progress: typeof vscode.window.withProgress === "function",
       webviewPanel: typeof vscode.window.createWebviewPanel === "function",
+      workspaceTrust: typeof vscode.workspace.isTrusted === "boolean",
       workspaceFileRead: typeof vscode.workspace.fs?.readFile === "function",
       workspaceFileSearch: typeof vscode.workspace.findFiles === "function",
       secureSecretStorage: typeof context.secrets?.store === "function" && typeof context.secrets?.get === "function",
+      abortController: typeof globalThis.AbortController === "function",
       fetch: typeof globalThis.fetch === "function"
     }
   };
