@@ -66,8 +66,13 @@ async function copyHostInfo(context) {
       fetch: typeof globalThis.fetch === "function"
     }
   };
+  const missing = Object.entries(report.capabilities)
+    .filter(([, available]) => !available)
+    .map(([name]) => name);
+  report.missingCapabilities = missing;
+  const status = missing.length ? `Missing checked APIs: ${missing.join(", ")}` : "All checked APIs detected";
   const choice = await vscode.window.showInformationMessage(
-    `${report.editor} ${report.editorVersion} · ${report.ui} extension host`,
+    `${report.editor} ${report.editorVersion} · ${report.ui} extension host · ${status}`,
     "Copy compatibility report"
   );
   if (choice === "Copy compatibility report") {
