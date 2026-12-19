@@ -6,4 +6,7 @@
 docs/**
 pilot-fixture/**
 node_modules/**
+scripts/**
+test/**
+.vscode-test/**
 *.vsix
