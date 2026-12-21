@@ -81,6 +81,7 @@ Choose work based on MVP evidence. Candidates include:
 - Packaged the VSIX and installed it through Antigravity's bundled CLI into a disposable profile; the isolated extension list showed `local-development.code-learning-coach@0.1.0`.
 - The activation smoke could not complete: the test launch was blocked when Antigravity tried to change its working directory to the installed application and write logs/cache outside the workspace. Runtime compatibility remains unverified.
 - The reusable host installation check later installed and listed a freshly packaged 0.1.0 VSIX through Antigravity's CLI in an isolated profile. The CLI emitted an analytics service warning. This check did not launch the extension.
+- A later activation attempt exited with `-2147483645` when launching the IDE executable directly. The CLI launcher exited with code `0`, but the test completion marker did not appear within 30 seconds. Activation remains unverified.
 
 ### Isolated VSIX installation check
 
