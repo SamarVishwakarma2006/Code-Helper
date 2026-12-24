@@ -201,6 +201,7 @@ async function askForHint(context) {
 
 async function collectRelatedFiles(question, activeText, activePath) {
   const maxFiles = vscode.workspace.getConfiguration("codeLearningCoach").get("maxContextFiles", 3);
+  if (maxFiles < 1) return [];
   const uris = await vscode.workspace.findFiles(CODE_GLOB, EXCLUDED, MAX_FILES_TO_SCAN);
   const files = [];
   let bytesRead = 0;
