@@ -179,14 +179,14 @@ async function askForHint(context) {
   const { activePath, activeUri, activeLine, activeText } = getEditorContext(vscode.window.activeTextEditor);
   const relatedFiles = await collectRelatedFiles(question, activeText, activePath);
   if (generation !== sessionGeneration) return;
-  const chosen = await confirmContext(activePath, activeLine, activeText, relatedFiles, provider.label, { question });
+  const chosen = await confirmContext(activeUri, activeLine, activeText, relatedFiles, provider.label, { question });
   if (!chosen || generation !== sessionGeneration) return;
 
   cancelActiveRequest();
   session = {
     question,
     provider,
-    activePath: chosen.includeActive ? activePath : "",
+    activePath: chosen.includeActive ? contextPath(activeUri) : "",
     activeLine: chosen.includeActive ? activeLine : 1,
     activeText: chosen.includeActive ? activeText : "",
     relatedFiles: chosen.relatedFiles,
@@ -247,19 +247,25 @@ function getEditorContext(editor) {
   };
 }
 
+function contextPath(uri) {
+  return vscode.workspace.getWorkspaceFolder(uri)
+    ? vscode.workspace.asRelativePath(uri)
+    : uri.path.split("/").pop();
+}
+
 function contextSources(chosen, activeUri, activeLine, activeText) {
   return [
-    ...(chosen.includeActive && activeUri ? [{ label: `${vscode.workspace.asRelativePath(activeUri)}:${activeLine}`, uri: activeUri, line: activeLine, text: activeText, reason: "Active editor content" }] : []),
+    ...(chosen.includeActive && activeUri ? [{ label: `${contextPath(activeUri)}:${activeLine}`, uri: activeUri, line: activeLine, text: activeText, reason: "Active editor content" }] : []),
     ...chosen.relatedFiles.map((file) => ({ label: `${file.path}:${file.line}`, uri: file.uri, line: file.line, text: file.text, reason: `Shared terms: ${file.matchedTerms.join(", ")}` }))
   ];
 }
 
-async function confirmContext(activePath, activeLine, activeText, relatedFiles, providerLabel, requestContext = {}) {
+async function confirmContext(activeUri, activeLine, activeText, relatedFiles, providerLabel, requestContext = {}) {
   closeContextPicker();
   const items = [];
   if (activeText) {
     items.push({
-      label: activePath ? vscode.workspace.asRelativePath(activePath) : "Current selection",
+      label: activeUri ? contextPath(activeUri) : "Current selection",
       description: `Active editor context · lines ${activeLineRange(activeLine, activeText)}`,
       text: activeText,
       kind: "active"
@@ -504,7 +510,7 @@ async function reviewAttempt(context) {
   const { activePath, activeUri, activeLine, activeText } = getEditorContext(vscode.window.activeTextEditor);
   const relatedFiles = await collectRelatedFiles(reasoning, activeText, activePath);
   if (session !== currentSession) return;
-  const chosen = await confirmContext(activePath, activeLine, activeText, relatedFiles, currentSession.provider.label, {
+  const chosen = await confirmContext(activeUri, activeLine, activeText, relatedFiles, currentSession.provider.label, {
     question: currentSession.question,
     hints: currentSession.hints,
     attempts: currentSession.attempts,
@@ -516,7 +522,7 @@ async function reviewAttempt(context) {
   const attempt = {
     afterHint: currentSession.hints.length,
     reasoning: reasoning.trim(),
-    activePath: chosen.includeActive ? activePath : "",
+    activePath: chosen.includeActive ? contextPath(activeUri) : "",
     activeLine: chosen.includeActive ? activeLine : 1,
     activeText: chosen.includeActive ? activeText : "",
     relatedFiles: chosen.relatedFiles
