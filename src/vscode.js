@@ -51,6 +51,8 @@ async function copyHostInfo(context) {
   const report = {
     editor: vscode.env.appName,
     editorVersion: vscode.version,
+    extensionId: context.extension.id,
+    extensionVersion: context.extension.packageJSON.version,
     ui: vscode.env.uiKind === vscode.UIKind.Web ? "web" : "desktop",
     extensionHost: vscode.env.appHost,
     capabilities: {
