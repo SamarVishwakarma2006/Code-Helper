@@ -20,6 +20,18 @@ let activeRequestController;
 
 function activate(context) {
   context.subscriptions.push(
+    vscode.commands.registerCommand("codeLearningCoach.setModel", async () => {
+      const config = vscode.workspace.getConfiguration("codeLearningCoach");
+      const value = await vscode.window.showInputBox({
+        title: "Set model name",
+        prompt: "Enter the model name accepted by your endpoint.",
+        value: config.get("model", ""),
+        ignoreFocusOut: true
+      });
+      if (!value?.trim()) return;
+      await config.update("model", value.trim(), vscode.ConfigurationTarget.Global);
+      vscode.window.showInformationMessage("Model name saved in User Settings.");
+    }),
     vscode.commands.registerCommand("codeLearningCoach.setApiKey", async () => {
       const value = await vscode.window.showInputBox({
         title: "Set model API key",

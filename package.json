@@ -54,6 +54,10 @@
         "title": "Learning Coach: Check Model Connection"
       },
       {
+        "command": "codeLearningCoach.setModel",
+        "title": "Learning Coach: Set Model Name"
+      },
+      {
         "command": "codeLearningCoach.setApiKey",
         "title": "Learning Coach: Set Model API Key"
       },
