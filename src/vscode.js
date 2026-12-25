@@ -20,6 +20,22 @@ let activeRequestController;
 
 function activate(context) {
   context.subscriptions.push(
+    vscode.commands.registerCommand("codeLearningCoach.setEndpoint", async () => {
+      const config = vscode.workspace.getConfiguration("codeLearningCoach");
+      const value = await vscode.window.showInputBox({
+        title: "Set model endpoint",
+        prompt: "Enter your chat completions endpoint URL.",
+        value: config.get("endpoint", ""),
+        ignoreFocusOut: true,
+        validateInput: (input) => {
+          try { validateEndpoint(input.trim()); }
+          catch (error) { return error.message; }
+        }
+      });
+      if (!value?.trim()) return;
+      await config.update("endpoint", value.trim(), vscode.ConfigurationTarget.Global);
+      vscode.window.showInformationMessage("Model endpoint saved in User Settings.");
+    }),
     vscode.commands.registerCommand("codeLearningCoach.setModel", async () => {
       const config = vscode.workspace.getConfiguration("codeLearningCoach");
       const value = await vscode.window.showInputBox({

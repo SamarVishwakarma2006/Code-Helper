@@ -54,6 +54,10 @@
         "title": "Learning Coach: Check Model Connection"
       },
       {
+        "command": "codeLearningCoach.setEndpoint",
+        "title": "Learning Coach: Set Model Endpoint"
+      },
+      {
         "command": "codeLearningCoach.setModel",
         "title": "Learning Coach: Set Model Name"
       },
