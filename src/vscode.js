@@ -158,15 +158,19 @@ function getProviderSettings() {
   const config = vscode.workspace.getConfiguration("codeLearningCoach");
   const endpoint = config.get("endpoint", "").trim();
   const model = config.get("model", "").trim();
-  if (!endpoint || !model) {
-    vscode.window.showErrorMessage("Set the model endpoint and model name in User Settings first.");
+  if (!model) {
+    vscode.window.showErrorMessage("Set a model name, then retry.", "Set Model Name").then((choice) => {
+      if (choice) return vscode.commands.executeCommand("codeLearningCoach.setModel");
+    });
     return undefined;
   }
   try {
     const url = validateEndpoint(endpoint);
     return { endpoint, model, label: `${model} at ${url.host}` };
   } catch (error) {
-    vscode.window.showErrorMessage(error.message);
+    vscode.window.showErrorMessage(error.message, "Set Model Endpoint").then((choice) => {
+      if (choice) return vscode.commands.executeCommand("codeLearningCoach.setEndpoint");
+    });
     return undefined;
   }
 }
