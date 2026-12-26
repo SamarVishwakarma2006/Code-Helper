@@ -154,6 +154,16 @@ function buildMessages({ question, activePath, activeLine, activeText, relatedFi
   return messages;
 }
 
+function buildClarificationMessages({ question, hint }) {
+  return [
+    {
+      role: "system",
+      content: `You are a patient programming tutor. ${INPUT_BOUNDARY} Rephrase the hint in simpler terms, using at most three short sentences. Explain the concept without advancing the hint, writing code, or revealing the full solution.`
+    },
+    { role: "user", content: `Task: ${question}\n\nHint to clarify: ${hint}` }
+  ];
+}
+
 function buildReflectionMessages({ question, hints, explanation }) {
   return [
     {
@@ -215,4 +225,4 @@ async function requestHint({ endpoint, model, apiKey, messages, signal, maxToken
   return answer.trim();
 }
 
-module.exports = { buildMessages, buildReflectionMessages, isSensitivePath, limitActiveContext, rankRelatedFiles, requestHint, validateEndpoint };
+module.exports = { buildMessages, buildClarificationMessages, buildReflectionMessages, isSensitivePath, limitActiveContext, rankRelatedFiles, requestHint, validateEndpoint };

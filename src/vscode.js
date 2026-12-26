@@ -1,6 +1,6 @@
 const vscode = require("vscode");
 const crypto = require("crypto");
-const { buildMessages, buildReflectionMessages, isSensitivePath, limitActiveContext, rankRelatedFiles, requestHint, validateEndpoint } = require("./coach");
+const { buildMessages, buildClarificationMessages, buildReflectionMessages, isSensitivePath, limitActiveContext, rankRelatedFiles, requestHint, validateEndpoint } = require("./coach");
 
 const SECRET_KEY = "codeLearningCoach.apiKey";
 const CODE_GLOB = "**/*.{js,jsx,ts,tsx,mjs,cjs,py,java,go,rs,cs,cpp,c,h,html,css}";
@@ -369,13 +369,15 @@ function closeContextPicker() {
   contextPanel = undefined;
 }
 
-async function generateHint(context, isNext, isReflection = false) {
+async function generateHint(context, isNext, kind = "hint") {
   if (!session) return;
   if (requestInProgress()) {
     vscode.window.showInformationMessage("A coaching request is already in progress.");
     return;
   }
   const currentSession = session;
+  currentSession.pendingKind = kind;
+  if (kind !== "reflection") currentSession.pendingReflection = undefined;
   currentSession.requestPending = true;
   currentSession.requestIssue = undefined;
   currentSession.requestIssueIsError = false;
@@ -404,7 +406,7 @@ async function generateHint(context, isNext, isReflection = false) {
   showSession(context);
   await vscode.window.withProgress({
     location: vscode.ProgressLocation.Notification,
-    title: isReflection ? "Checking your explanation…" : isNext ? "Preparing the next hint…" : "Thinking through a hint…",
+    title: kind === "reflection" ? "Checking your explanation…" : kind === "clarification" ? "Clarifying the hint…" : isNext ? "Preparing the next hint…" : "Thinking through a hint…",
     cancellable: true
   }, async (_progress, token) => {
     const cancel = token.onCancellationRequested(() => controller.abort());
@@ -413,7 +415,9 @@ async function generateHint(context, isNext, isReflection = false) {
         endpoint,
         model,
         apiKey,
-        messages: isReflection
+        messages: kind === "clarification"
+          ? buildClarificationMessages({ question: currentSession.question, hint: currentSession.hints.at(-1) })
+          : kind === "reflection"
           ? buildReflectionMessages({
             question: currentSession.question,
             hints: currentSession.hints,
@@ -423,7 +427,10 @@ async function generateHint(context, isNext, isReflection = false) {
         signal: controller.signal
       });
       if (session !== currentSession) return;
-      if (isReflection) {
+      if (kind === "clarification") {
+        currentSession.clarifications ||= [];
+        upsertByHint(currentSession.clarifications, { afterHint: currentSession.hints.length, text: answer });
+      } else if (kind === "reflection") {
         const reflection = {
           afterHint: currentSession.hints.length,
           explanation: currentSession.pendingReflection,
@@ -434,6 +441,7 @@ async function generateHint(context, isNext, isReflection = false) {
       } else {
         currentSession.hints.push(answer);
       }
+      currentSession.pendingKind = undefined;
       currentSession.requestPending = false;
       showSession(context);
     } catch (error) {
@@ -472,7 +480,12 @@ async function revealNextHint(context) {
 
 async function retryRequest(context) {
   if (!session) return;
-  await generateHint(context, session.hints.length > 0, Boolean(session.pendingReflection));
+  await generateHint(context, session.hints.length > 0, session.pendingKind || "hint");
+}
+
+async function clarifyHint(context) {
+  if (requestInProgress() || !session?.hints.length) return;
+  await generateHint(context, true, "clarification");
 }
 
 function clearSession() {
@@ -584,7 +597,7 @@ async function checkUnderstanding(context) {
   });
   if (!explanation?.trim() || session !== currentSession) return;
   currentSession.pendingReflection = explanation.trim();
-  await generateHint(context, true, true);
+  await generateHint(context, true, "reflection");
 }
 
 function showSession(context) {
@@ -602,6 +615,7 @@ function showSession(context) {
       if (message?.type === "retryRequest") await retryRequest(context);
       if (message?.type === "cancelRequest") activeRequestController?.abort();
       if (message?.type === "reviewAttempt") await reviewAttempt(context);
+      if (message?.type === "clarifyHint") await clarifyHint(context);
       if (message?.type === "checkUnderstanding") await checkUnderstanding(context);
       if (message?.type === "clearSession") clearSession();
       if (message?.type === "openSource" && Number.isInteger(message.index)) {
@@ -699,8 +713,10 @@ function renderSession(current) {
   const hints = current.hints.map((hint, index) => {
     const attempt = current.attempts.find((item) => item.afterHint === index + 1);
     const reflection = current.reflections.find((item) => item.afterHint === index + 1);
+    const clarification = current.clarifications?.find((item) => item.afterHint === index + 1);
     return `
     <article class="hint"><h2>Hint ${index + 1}</h2><div class="text">${escapeHtml(hint)}</div></article>
+    ${clarification ? `<article class="reflection"><h2>Hint clarification</h2><div class="text">${escapeHtml(clarification.text)}</div></article>` : ""}
     ${attempt ? `<article class="attempt"><h2>Your attempt</h2><div class="text">${escapeHtml(attempt.reasoning)}</div></article>` : ""}
     ${reflection ? `<article class="reflection"><h2>Your explanation</h2><div class="text">${escapeHtml(reflection.explanation)}</div><h2>Coach feedback</h2><div class="text">${escapeHtml(reflection.feedback)}</div></article>` : ""}
     `;
@@ -713,7 +729,7 @@ function renderSession(current) {
   const nextHint = current.requestPending
     ? '<button class="primary" data-action="cancelRequest">Stop request</button>'
     : current.requestIssue
-      ? `<button class="primary" data-action="retryRequest">${current.pendingReflection ? "Retry explanation check" : current.hints.length ? "Retry response" : "Retry first hint"}</button>`
+      ? `<button class="primary" data-action="retryRequest">${current.pendingKind === "clarification" ? "Retry clarification" : current.pendingKind === "reflection" ? "Retry explanation check" : current.hints.length ? "Retry response" : "Retry first hint"}</button>`
       : current.hints.length < 3
         ? '<button class="primary" data-action="nextHint">Reveal next hint</button><button data-action="reviewAttempt">I tried it — review my attempt</button>'
         : '<p class="muted">You have reached the last hint. Start a new question to begin again.</p>';
@@ -751,6 +767,7 @@ function renderSession(current) {
       ${hints || (requestIssue ? "" : '<p class="muted">Preparing your first hint…</p>')}
       ${sources}
       ${nextHint}
+      ${current.hints.length && !current.requestPending && !current.requestIssue ? '<p><button data-action="clarifyHint">Explain the latest hint</button></p>' : ""}
       ${current.hints.length ? '<p><button data-action="checkUnderstanding">Check my understanding</button></p>' : ""}
       <p><button data-action="newQuestion">Ask another question</button></p>
       <p><button data-action="clearSession">Clear this session</button></p>
@@ -764,6 +781,7 @@ function renderSession(current) {
           if (button.dataset.action === 'cancelRequest') vscode.postMessage({ type: 'cancelRequest' });
           if (button.dataset.action === 'newQuestion') vscode.postMessage({ type: 'newQuestion' });
           if (button.dataset.action === 'reviewAttempt') vscode.postMessage({ type: 'reviewAttempt' });
+          if (button.dataset.action === 'clarifyHint') vscode.postMessage({ type: 'clarifyHint' });
           if (button.dataset.action === 'checkUnderstanding') vscode.postMessage({ type: 'checkUnderstanding' });
           if (button.dataset.action === 'clearSession') vscode.postMessage({ type: 'clearSession' });
           if (button.dataset.action === 'openSource') vscode.postMessage({ type: 'openSource', index: Number(button.dataset.index) });
