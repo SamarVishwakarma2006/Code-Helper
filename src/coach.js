@@ -122,7 +122,7 @@ function formatContext({ activePath, activeLine, activeText, relatedFiles }) {
   ].join("\n\n");
 }
 
-function buildMessages({ question, activePath, activeLine, activeText, relatedFiles, previousHints, attempts = [] }) {
+function buildMessages({ question, activePath, activeLine, activeText, relatedFiles, previousHints, attempts = [], clarifications = [] }) {
   const hintLevel = previousHints.length + 1;
   const instruction = hintLevel === 1
     ? "Give one short Socratic question or observation in at most two sentences. Do not include code or write the solution. Point to a relevant existing project example if provided."
@@ -143,6 +143,11 @@ function buildMessages({ question, activePath, activeLine, activeText, relatedFi
 
   for (let index = 0; index < previousHints.length; index += 1) {
     messages.push({ role: "assistant", content: previousHints[index] });
+    const clarification = clarifications.find((item) => item.afterHint === index + 1);
+    if (clarification) {
+      messages.push({ role: "user", content: "Explain that hint in simpler terms." });
+      messages.push({ role: "assistant", content: clarification.text });
+    }
     const attempt = attempts.find((item) => item.afterHint === index + 1);
     messages.push({
       role: "user",
