@@ -560,6 +560,7 @@ async function reviewAttempt(context) {
     hints: currentSession.hints,
     attempts: currentSession.attempts,
     clarifications: currentSession.clarifications,
+    reflections: currentSession.reflections,
     pendingAttempt: reasoning.trim(),
     previousSources: currentSession.sources
   });
@@ -643,6 +644,10 @@ function renderContextPreview(items, providerLabel, requestContext) {
     ...(requestContext.question ? [{ label: "Question", text: requestContext.question }] : []),
     ...(requestContext.hints || []).map((text, index) => ({ label: `Earlier hint ${index + 1}`, text })),
     ...(requestContext.clarifications || []).map((item) => ({ label: `Clarification of hint ${item.afterHint}`, text: item.text })),
+    ...(requestContext.reflections || []).flatMap((item) => [
+      { label: `Your understanding after hint ${item.afterHint}`, text: item.explanation },
+      { label: `Coach feedback after hint ${item.afterHint}`, text: item.feedback }
+    ]),
     ...(requestContext.attempts || []).map((attempt) => ({ label: `Earlier attempt after hint ${attempt.afterHint}`, text: attempt.reasoning })),
     ...(requestContext.pendingAttempt ? [{ label: "Your current attempt", text: requestContext.pendingAttempt }] : [])
   ];
