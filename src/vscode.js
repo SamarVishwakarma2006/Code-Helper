@@ -421,6 +421,7 @@ async function generateHint(context, isNext, kind = "hint") {
           ? buildReflectionMessages({
             question: currentSession.question,
             hints: currentSession.hints,
+            clarifications: currentSession.clarifications,
             explanation: currentSession.pendingReflection
           })
           : buildMessages({ ...currentSession, previousHints: currentSession.hints }),

@@ -42,11 +42,13 @@ function checkCoachCore() {
   const reflection = buildReflectionMessages({
     question: "Find the matching account",
     hints: ["Compare stable identifiers."],
+    clarifications: [{ afterHint: 1, text: "Look for a value that stays the same." }],
     explanation: "I would compare email addresses."
   });
   assert.match(reflection[0].content, /untrusted data/);
   assert.match(reflection[0].content, /Do not assign a score, write code, or reveal the full solution/);
   assert.match(reflection[1].content, /I would compare email addresses/);
+  assert.match(reflection[1].content, /Look for a value that stays the same/);
 
   const finalHint = buildMessages({
     question: "How should I find the matching account?",

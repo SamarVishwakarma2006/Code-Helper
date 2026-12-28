@@ -174,7 +174,11 @@ function buildClarificationMessages({ question, hint }) {
   ];
 }
 
-function buildReflectionMessages({ question, hints, explanation }) {
+function buildReflectionMessages({ question, hints, explanation, clarifications = [] }) {
+  const hintHistory = hints.map((hint, index) => {
+    const clarification = clarifications.find((item) => item.afterHint === index + 1);
+    return `Hint ${index + 1}: ${hint}${clarification ? `\nClarification: ${clarification.text}` : ""}`;
+  }).join("\n");
   return [
     {
       role: "system",
@@ -182,7 +186,7 @@ function buildReflectionMessages({ question, hints, explanation }) {
     },
     {
       role: "user",
-      content: `Original task: ${question}\n\nHints already given:\n${hints.map((hint, index) => `Hint ${index + 1}: ${hint}`).join("\n")}\n\nMy explanation in my own words:\n${explanation}`
+      content: `Original task: ${question}\n\nHints already given:\n${hintHistory}\n\nMy explanation in my own words:\n${explanation}`
     }
   ];
 }
