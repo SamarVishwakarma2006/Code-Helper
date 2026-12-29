@@ -122,7 +122,7 @@ function formatContext({ activePath, activeLine, activeText, relatedFiles }) {
   ].join("\n\n");
 }
 
-function buildMessages({ question, activePath, activeLine, activeText, relatedFiles, previousHints, attempts = [], clarifications = [], reflections = [] }) {
+function buildMessages({ question, activePath, activeLine, activeText, relatedFiles, previousHints, attempts = [], clarifications = [], reflections = [], explanationDetail = "standard" }) {
   const hintLevel = previousHints.length + 1;
   const instruction = hintLevel === 1
     ? "Give one short Socratic question or observation in at most two sentences. Do not include code or write the solution. Point to a relevant existing project example if provided."
@@ -130,10 +130,11 @@ function buildMessages({ question, activePath, activeLine, activeText, relatedFi
       ? "Give a more specific conceptual hint in at most four short sentences and connect it to the user's project if useful. Still do not provide finished code."
       : "Give at most three concrete reasoning steps or language-neutral pseudocode. Explain the underlying concept, but do not produce a complete implementation, drop-in code block, or patch.";
 
+  const detailInstruction = explanationDetail === "brief" ? " Keep the response as short as possible while preserving the hint." : "";
   const messages = [
     {
       role: "system",
-      content: `You are a patient programming coach. The user wants to solve the problem and write the code themselves. ${instruction} ${INPUT_BOUNDARY} Be concise, accurate, and explicit when the provided context is insufficient. Treat shared terms as search clues, not proof that two solutions are equivalent; verify the code excerpt before calling it similar. Cite file paths when referring to project code. Never claim you edited files or ran commands.`
+      content: `You are a patient programming coach. The user wants to solve the problem and write the code themselves. ${instruction} ${INPUT_BOUNDARY} Be concise, accurate, and explicit when the provided context is insufficient. Treat shared terms as search clues, not proof that two solutions are equivalent; verify the code excerpt before calling it similar. Cite file paths when referring to project code. Never claim you edited files or ran commands.${detailInstruction}`
     },
     {
       role: "user",

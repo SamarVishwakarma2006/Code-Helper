@@ -424,7 +424,11 @@ async function generateHint(context, isNext, kind = "hint") {
             clarifications: currentSession.clarifications,
             explanation: currentSession.pendingReflection
           })
-          : buildMessages({ ...currentSession, previousHints: currentSession.hints }),
+          : buildMessages({
+            ...currentSession,
+            previousHints: currentSession.hints,
+            explanationDetail: vscode.workspace.getConfiguration("codeLearningCoach").get("explanationDetail", "standard")
+          }),
         signal: controller.signal
       });
       if (session !== currentSession) return;

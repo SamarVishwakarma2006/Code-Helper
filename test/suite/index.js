@@ -61,6 +61,11 @@ function checkCoachCore() {
   });
   assert.match(finalHint[0].content, /language-neutral pseudocode/);
   assert.match(finalHint[0].content, /complete implementation, drop-in code block, or patch/);
+  const briefHint = buildMessages({
+    question: "How do I count tasks?", activePath: "tasks.js", activeLine: 1,
+    activeText: "", relatedFiles: [], previousHints: [], explanationDetail: "brief"
+  });
+  assert.match(briefHint[0].content, /as short as possible/);
 }
 
 async function checkProviderRequest() {
