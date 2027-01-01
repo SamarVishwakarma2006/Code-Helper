@@ -165,11 +165,11 @@ function buildMessages({ question, activePath, activeLine, activeText, relatedFi
   return messages;
 }
 
-function buildClarificationMessages({ question, hint }) {
+function buildClarificationMessages({ question, hint, explanationDetail = "standard" }) {
   return [
     {
       role: "system",
-      content: `You are a patient programming tutor. ${INPUT_BOUNDARY} Rephrase the hint in simpler terms, using at most three short sentences. Explain the concept without advancing the hint, writing code, or revealing the full solution.`
+      content: `You are a patient programming tutor. ${INPUT_BOUNDARY} Rephrase the hint in simpler terms, using at most three short sentences. Explain the concept without advancing the hint, writing code, or revealing the full solution.${explanationDetail === "brief" ? " Use one short sentence if possible." : ""}`
     },
     { role: "user", content: `Task: ${question}\n\nHint to clarify: ${hint}` }
   ];

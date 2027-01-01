@@ -22,6 +22,8 @@ See [the architecture and compatibility notes](docs/ARCHITECTURE.md) and [curren
 6. Open a code file, then run **Learning Coach: Ask for a Hint** or right-click selected code and choose the same command. With no selection, the coach uses a short excerpt around the cursor; a selection sends only the selected text. Before sending, inspect the model, request text, prior coaching context, and full code excerpts, then choose the code to include.
 7. Read the hint in the Learning Coach panel, inspect the exact code excerpts shared, open a cited project file, reveal another hint, review your attempt, check your understanding, or start another question from the panel.
 
+To keep hints and clarifications shorter, set `codeLearningCoach.explanationDetail` to `brief` in Settings. The default is `standard`. Both options preserve the hint progression.
+
 To create a local installable package, run `npm run package:vsix`. In a VS Code-compatible editor, use **Extensions: Install from VSIX...** and select the generated `.vsix` file. Cursor documents manual VSIX installation; runtime compatibility still needs verification.
 
 GitHub Actions also builds the VSIX on pushes and pull requests and keeps the workflow artifact for 14 days.

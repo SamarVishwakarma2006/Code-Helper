@@ -416,7 +416,11 @@ async function generateHint(context, isNext, kind = "hint") {
         model,
         apiKey,
         messages: kind === "clarification"
-          ? buildClarificationMessages({ question: currentSession.question, hint: currentSession.hints.at(-1) })
+          ? buildClarificationMessages({
+            question: currentSession.question,
+            hint: currentSession.hints.at(-1),
+            explanationDetail: vscode.workspace.getConfiguration("codeLearningCoach").get("explanationDetail", "standard")
+          })
           : kind === "reflection"
           ? buildReflectionMessages({
             question: currentSession.question,
